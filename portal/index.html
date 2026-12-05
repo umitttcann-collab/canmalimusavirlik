@@ -46,7 +46,10 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .tus-takimi button{height:60px;border-radius:30px;background:rgba(255,255,255,.07);font-size:24px;color:#fff}
 .tus-takimi button:active{background:rgba(255,255,255,.18)}
 .tus-takimi button.bos{visibility:hidden}
-#girisHata{color:#F2B8B5;min-height:22px;font-size:14px;margin-bottom:8px;text-align:center}
+#girisHata{color:#F2B8B5;min-height:22px;font-size:14px;margin-bottom:8px;text-align:center;max-width:300px}
+#girisHata.bilgi{color:#C7CCD3}
+#girisAciklama{max-width:300px}
+.giris-alt{margin-top:22px;color:var(--altin-acik);font-size:15px;padding:10px 16px}
 .anahtar-yok{max-width:320px;text-align:center;color:#C7CCD3}
 .anahtar-yok b{color:#fff}
 
@@ -178,12 +181,13 @@ textarea:focus{outline:2px solid var(--altin-acik);border-color:transparent}
   <img class="logo" src="logo-koyu.png" alt="CAN Mali Müşavirlik">
   <div class="alt-baslik">Mükellef Portalı</div>
   <div id="girisPin">
-    <h1 style="text-align:center">Hoş geldiniz</h1>
-    <p>Size verilen 6 haneli şifreyi girin</p>
+    <h1 id="girisBaslik" style="text-align:center">Hoş geldiniz</h1>
+    <p id="girisAciklama">6 haneli şifrenizi girin</p>
     <div class="pin" id="pinKutu"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <input id="pinGir" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
     <div id="girisHata"></div>
     <div class="tus-takimi" id="tuslar"></div>
+    <button class="giris-alt" id="girisAlt">Şifremi unuttum</button>
   </div>
   <div id="anahtarYok" class="anahtar-yok gizli">
     <h1>Bağlantı gerekli</h1>
@@ -206,6 +210,7 @@ textarea:focus{outline:2px solid var(--altin-acik);border-color:transparent}
       </div>
       <div style="height:34px"></div>
       <div class="menu gizli" id="menu">
+        <button id="sifreDugme"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Şifremi değiştir</button>
         <button id="yenileDugme"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Yenile</button>
         <button id="cikisDugme"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Çıkış yap</button>
       </div>
@@ -267,6 +272,7 @@ const IKON = {
   lira:'<path d="M9 4v14a5 5 0 0 0 8-4"/><path d="m6 11 8-3M6 15l8-3"/>',
   zarf:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   gonderilen:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  levha:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8.5h10M7 12.5h6"/><path d="M9 17v3M15 17v3"/>',
   klasor:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   ileri:'<path d="m9 18 6-6-6-6"/>',
   tamam:'<path d="M20 6 9 17l-5-5"/>',
@@ -305,7 +311,7 @@ async function cagir(islem, ek={}) {
   } catch { throw new Error('İnternet bağlantınızı kontrol edin'); }
   const j = await r.json().catch(() => ({hata:'Bir sorun oluştu', kod:500}));
   if (j.hata) {
-    if (j.kod === 401 && islem !== 'giris') { cikis(); throw new Error('oturum'); }
+    if (j.kod === 401 && islem !== 'giris') { cikis(); if (islem === 'sifreBelirle') yaz('Süre doldu, şifrenizle tekrar girin'); throw new Error('oturum'); }
     throw new Error(j.hata);
   }
   return j;
@@ -321,42 +327,100 @@ async function dosyaBlob(d) {
   return blob;
 }
 
-/* ---------------- giriş ---------------- */
-let pin = '';
+/* ---------------- giriş ve şifre ---------------- */
+// Tablodaki şifre geçicidir: onunla ilk girişte mükellef kendi 6 haneli şifresini iki kez girerek belirler.
+// Aşamalar: giris → (geçici şifreyse) yeni1 → yeni2.  Şifremi değiştir: eski → yeni1 → yeni2.
+let pin = '', asama = 'giris', geciciOturum = '', eskiSifre = '', yeniSifre = '', bekliyor = false;
+const ASAMA = {
+  giris: ['Hoş geldiniz', '6 haneli şifrenizi girin'],
+  eski:  ['Şifremi değiştir', 'Önce şu anki şifrenizi girin'],
+  yeni1: ['Kendi şifrenizi belirleyin', 'Hatırlayacağınız 6 haneli bir şifre seçin. Bundan sonra bu şifreyle gireceksiniz.'],
+  yeni2: ['Şifrenizi tekrar girin', 'Aynı 6 rakamı bir kez daha girin'],
+};
+const kolaySifre = p => /^(\d)\1{5}$/.test(p) || /^(\d\d)\1\1$/.test(p) || /^(\d{3})\1$/.test(p)
+  || '01234567890'.includes(p) || '09876543210'.includes(p);
+
 function girisGoster() {
   $('#uyg').classList.add('gizli'); $('#giris').classList.remove('gizli');
   if (!anahtar) { $('#girisPin').classList.add('gizli'); $('#anahtarYok').classList.remove('gizli'); return; }
-  const t = $('#tuslar'); t.innerHTML = '';
-  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k => {
+  const t = $('#tuslar');
+  if (!t.children.length) ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k => {
     const b = document.createElement('button'); b.textContent = k; if (!k) b.className = 'bos';
     b.onclick = () => tus(k); t.appendChild(b);
   });
-  pinCiz();
+  asamaYap('giris');
 }
+function asamaYap(a) {
+  asama = a; pin = ''; pinCiz(); yaz('');
+  $('#girisBaslik').textContent = ASAMA[a][0];
+  $('#girisAciklama').textContent = ASAMA[a][1];
+  $('#girisAlt').textContent = a === 'giris' ? 'Şifremi unuttum' : 'Vazgeç';
+}
+const yaz = (m, bilgi) => { const h = $('#girisHata'); h.textContent = m; h.classList.toggle('bilgi', !!bilgi); };
+const hataGoster = m => { yaz(m); navigator.vibrate && navigator.vibrate(80); };
 function pinCiz(){ [...$('#pinKutu').children].forEach((s,i)=>s.classList.toggle('dolu', i < pin.length)); }
 function tus(k) {
-  $('#girisHata').textContent = '';
+  if (bekliyor) return;
+  yaz('');
   if (k === '⌫') pin = pin.slice(0,-1); else if (pin.length < 6) pin += k;
   pinCiz();
-  if (pin.length === 6) girisYap();
+  if (pin.length === 6) ilerle();
 }
 document.addEventListener('keydown', e => {
   if ($('#giris').classList.contains('gizli')) return;
   if (/^\d$/.test(e.key)) tus(e.key); else if (e.key === 'Backspace') tus('⌫');
 });
-async function girisYap() {
+$('#girisAlt').onclick = () => {
+  if (asama === 'giris') {
+    location.href = 'https://wa.me/905457381003?text=' + encodeURIComponent('Merhaba, mükellef portalı şifremi unuttum.');
+    return;
+  }
+  eskiSifre = yeniSifre = '';
+  if (geciciOturum || !oturum) { geciciOturum = ''; return asamaYap('giris'); }
+  $('#giris').classList.add('gizli'); $('#uyg').classList.remove('gizli'); // şifre değiştirmeden vazgeçti
+};
+async function ilerle() {
+  const p = pin;
+  if (asama === 'eski') { eskiSifre = p; return asamaYap('yeni1'); }
+  if (asama === 'yeni1') {
+    if (kolaySifre(p)) { pin = ''; pinCiz(); return hataGoster('Bu şifre kolay tahmin edilir, başka bir şifre seçin'); }
+    yeniSifre = p; return asamaYap('yeni2');
+  }
+  bekliyor = true;
   try {
-    $('#girisHata').textContent = 'Kontrol ediliyor…';
-    const j = await cagir('giris', {anahtar, pin});
+    if (asama === 'giris') {
+      yaz('Kontrol ediliyor…', 1);
+      const j = await cagir('giris', {anahtar, pin: p});
+      bekliyor = false;
+      if (j.sifreBelirle) { geciciOturum = j.gecici; return asamaYap('yeni1'); }
+      oturum = j.oturum; localStorage.setItem('cm_oturum', oturum);
+      pin = ''; yaz(''); return await baslat();
+    }
+    // yeni2
+    if (p !== yeniSifre) { bekliyor = false; asamaYap('yeni1'); return hataGoster('Şifreler aynı değil, yeniden belirleyin'); }
+    yaz('Kaydediliyor…', 1);
+    const degisim = !geciciOturum;
+    const j = await cagir('sifreBelirle', degisim ? {eski: eskiSifre, yeni: p} : {oturum: geciciOturum, yeni: p});
+    bekliyor = false;
     oturum = j.oturum; localStorage.setItem('cm_oturum', oturum);
-    pin = ''; $('#girisHata').textContent = ''; await baslat();
+    geciciOturum = eskiSifre = yeniSifre = ''; pin = ''; yaz('');
+    await baslat();
+    bildir(degisim ? 'Şifreniz değiştirildi' : 'Şifreniz kaydedildi. Bundan sonra bu şifreyle girin.');
   } catch (e) {
-    $('#girisHata').textContent = e.message; pin = ''; pinCiz();
-    navigator.vibrate && navigator.vibrate(80);
+    bekliyor = false;
+    if (e.message === 'oturum') return; // geçici oturum doldu → giriş ekranı
+    if (asama === 'giris') { pin = ''; pinCiz(); return hataGoster(e.message); }
+    asamaYap(/Mevcut şifre|deneme/.test(e.message) ? 'eski' : 'yeni1');
+    hataGoster(e.message);
   }
 }
+function sifreDegistirAc() {
+  eskiSifre = yeniSifre = ''; geciciOturum = '';
+  $('#uyg').classList.add('gizli'); $('#giris').classList.remove('gizli');
+  asamaYap('eski'); scrollTo(0, 0);
+}
 function cikis() {
-  localStorage.removeItem('cm_oturum'); oturum = ''; veri = null; girisGoster();
+  localStorage.removeItem('cm_oturum'); oturum = ''; veri = null; geciciOturum = ''; girisGoster();
 }
 
 /* ---------------- ana ekran ---------------- */
@@ -576,6 +640,7 @@ function bildir(m) {
 $('#menuDugme').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('gizli'); };
 document.addEventListener('click', () => $('#menu').classList.add('gizli'));
 $('#cikisDugme').onclick = cikis;
+$('#sifreDugme').onclick = sifreDegistirAc;
 $('#yenileDugme').onclick = async () => { $('#sonListe').innerHTML = '<div class="yukleniyor">Yenileniyor…</div>'; try { veri = await cagir('liste', {yenile:true}); kutulariCiz(); sonlariCiz(); } catch (e) { bildir(e.message); } };
 
 /* ---------------- ana ekrana ekleme ---------------- */
