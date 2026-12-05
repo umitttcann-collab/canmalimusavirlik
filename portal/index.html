@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAN Mali Müşavirlik</title>
+<meta name="theme-color" content="#1B2B4B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CAN Mali">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="referrer" content="no-referrer">
+<script src="ayar.js"></script>
+<style>
+:root{
+  --lacivert:#1B2B4B; --lacivert-2:#24375E; --altin:#BE963C; --altin-acik:#D9B867; --altin-koyu:#9A7A2E;
+  --zemin:#F5F6F8; --kart:#fff; --cizgi:#E1E4E8; --yazi:#101820; --soluk:#5A6270; --soluk-2:#8A93A0;
+  --kirmizi:#B3261E; --yesil:#1E7D4F;
+  --ust: env(safe-area-inset-top, 0px); --alt: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:var(--zemin);color:var(--yazi);font-size:16px;line-height:1.4;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.gizli{display:none!important}
+.serif{font-family:Georgia,'Noto Serif','Times New Roman',serif}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Giriş ---------- */
+#giris{min-height:100%;background:var(--lacivert);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(var(--ust) + 72px) 28px calc(var(--alt) + 28px)}
+#giris .logo{width:210px;max-width:70%;margin-bottom:10px}
+#giris .alt-baslik{color:var(--altin-acik);letter-spacing:.14em;font-size:12px;text-transform:uppercase;margin-bottom:56px}
+#giris h1{font-family:Georgia,serif;font-weight:normal;font-size:24px;margin:0 0 6px}
+#girisPin{display:flex;flex-direction:column;align-items:center}
+#giris p{color:#C7CCD3;margin:0 0 26px;text-align:center;font-size:15px}
+.pin{display:flex;gap:10px;margin-bottom:18px}
+.pin span{width:44px;height:54px;border-radius:10px;border:1.5px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:26px;transition:border-color .15s}
+.pin span.dolu{border-color:var(--altin)}
+.pin span.dolu::after{content:'';width:12px;height:12px;border-radius:50%;background:#fff}
+#pinGir{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.tus-takimi{display:grid;grid-template-columns:repeat(3,76px);gap:12px;margin-top:6px}
+.tus-takimi button{height:60px;border-radius:30px;background:rgba(255,255,255,.07);font-size:24px;color:#fff}
+.tus-takimi button:active{background:rgba(255,255,255,.18)}
+.tus-takimi button.bos{visibility:hidden}
+#girisHata{color:#F2B8B5;min-height:22px;font-size:14px;margin-bottom:8px;text-align:center}
+.anahtar-yok{max-width:320px;text-align:center;color:#C7CCD3}
+.anahtar-yok b{color:#fff}
+
+/* ---------- Ana uygulama ---------- */
+#uyg{min-height:100%;padding-bottom:calc(var(--alt) + 96px)}
+header.ust{background:var(--lacivert);color:#fff;padding:calc(var(--ust) + 14px) 18px 22px;position:relative}
+header.ust .satir{display:flex;align-items:center;justify-content:space-between}
+header.ust .logo{height:40px}
+header.ust .menu-dugme{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#C7CCD3}
+.karsilama{margin-top:20px}
+.karsilama small{color:var(--altin-acik);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.karsilama h2{font-family:Georgia,serif;font-weight:normal;font-size:24px;margin:4px 0 2px}
+.karsilama .vkn{color:#AEB5C0;font-size:13px}
+
+main{padding:18px 16px 0}
+.bolum-baslik{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 10px}
+.bolum-baslik h3{font-family:Georgia,serif;font-weight:normal;font-size:19px;margin:0}
+.bolum-baslik span{color:var(--soluk);font-size:13px}
+
+.kutular{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-34px;position:relative}
+.kutu{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:14px 14px 12px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:104px;box-shadow:0 1px 2px rgba(16,24,32,.04)}
+.kutu:active{background:#FAFAFB}
+.kutu .ikon{width:38px;height:38px;border-radius:10px;background:#F5EFE2;color:var(--altin-koyu);display:flex;align-items:center;justify-content:center}
+.kutu b{font-weight:600;font-size:15px;display:block}
+.kutu small{color:var(--soluk);font-size:13px}
+.kutu:last-child:nth-child(odd){grid-column:span 2;flex-direction:row;align-items:center;min-height:0}
+.kutu.uyari .ikon{background:#FBEAE9;color:var(--kirmizi)}
+
+.liste{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;overflow:hidden}
+.dosya{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--cizgi);width:100%;text-align:left}
+.dosya:first-child{border-top:0}
+.dosya:active{background:#FAFAFB}
+.dosya .tip{width:38px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.04em;flex:none}
+.tip.pdf{background:#FBEAE9;color:var(--kirmizi)}
+.tip.resim{background:#E8F1EC;color:var(--yesil)}
+.tip.diger{background:#EEF0F3;color:var(--soluk)}
+.dosya .bilgi{flex:1;min-width:0}
+.dosya .ad{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dosya .alt{color:var(--soluk);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.yeni{background:var(--altin);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:2px}
+.dosya svg.i{color:var(--soluk-2);width:18px;height:18px}
+.bos-liste{padding:22px 16px;color:var(--soluk);text-align:center;font-size:14px}
+
+/* alt sayfa */
+.sayfa-ust{background:var(--lacivert);color:#fff;padding:calc(var(--ust) + 10px) 8px 14px;display:flex;align-items:center;gap:4px;position:sticky;top:0;z-index:5}
+.sayfa-ust button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff}
+.sayfa-ust h2{font-family:Georgia,serif;font-weight:normal;font-size:20px;margin:0;flex:1}
+.ay{margin-bottom:12px}
+.ay>button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;font-size:16px}
+.ay.acik>button{border-radius:14px 14px 0 0}
+.ay>button small{color:var(--soluk);font-size:13px;margin-left:8px}
+.ay>button svg{transition:transform .2s;color:var(--soluk-2)}
+.ay.acik>button svg{transform:rotate(90deg)}
+.ay .icerik{display:none;border:1px solid var(--cizgi);border-top:0;border-radius:0 0 14px 14px;background:var(--kart);overflow:hidden}
+.ay.acik .icerik{display:block}
+.grup-ad{padding:10px 14px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--altin-koyu);background:#FBF8F1;border-top:1px solid var(--cizgi)}
+.grup-ad:first-child{border-top:0}
+.ay .icerik .dosya:first-of-type{border-top:1px solid var(--cizgi)}
+
+/* alt çubuk */
+.alt-cubuk{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--alt) + 12px);background:linear-gradient(to top,var(--zemin) 70%,rgba(245,246,248,0));z-index:4}
+.gonder-dugme{width:100%;height:54px;border-radius:14px;background:var(--altin);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 14px rgba(154,122,46,.35)}
+.gonder-dugme:active{background:var(--altin-koyu)}
+
+.kurulum{margin:14px 0 0;width:100%;background:#FBF8F1;border:1px solid #EADFC6;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:14px;color:#4A4030;text-align:left}
+.kurulum div{flex:1}.kurulum span{color:#7A6E58;font-size:13px}
+.kurulum svg.i{color:var(--altin-koyu)}
+.kurulum-ekran{position:fixed;inset:0;z-index:50;background:rgba(16,24,32,.6);display:flex;align-items:flex-end;animation:sol .2s ease}
+.kurulum-ekran .kart{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:26px 22px calc(var(--alt) + 18px);text-align:center;animation:yuk .25s ease}
+.uygulama-ikon{width:76px;height:76px;border-radius:18px;box-shadow:0 4px 16px rgba(16,24,32,.18);margin-bottom:12px}
+.kurulum-ekran h3{font-family:Georgia,serif;font-weight:normal;font-size:23px;margin:0 0 4px}
+.kurulum-ekran .aciklama{color:var(--soluk);font-size:14px;margin:0 0 18px}
+.kurulum-ekran ol{text-align:left;margin:0 0 18px;padding:0;list-style:none;counter-reset:a}
+.kurulum-ekran li{counter-increment:a;position:relative;padding:10px 0 10px 42px;border-top:1px solid var(--cizgi);font-size:15px}
+.kurulum-ekran li:first-child{border-top:0}
+.kurulum-ekran li::before{content:counter(a);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:14px;background:var(--lacivert);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.kurulum-ekran .soluk{color:var(--soluk);font-size:13px}
+.kurulum-ekran .not{color:var(--soluk);font-size:12.5px;margin:12px 0 0}
+.kurulum-ekran .gec{margin-top:10px;color:var(--soluk);font-size:15px;padding:10px}
+
+/* katman (görüntüleyici, gönderme) */
+.katman{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:rgba(16,24,32,.55);animation:sol .18s ease}
+@keyframes sol{from{opacity:0}to{opacity:1}}
+.panel{margin-top:auto;background:var(--kart);border-radius:20px 20px 0 0;padding:8px 18px calc(var(--alt) + 18px);max-height:92vh;overflow:auto;animation:yuk .22s ease}
+@keyframes yuk{from{transform:translateY(40px)}to{transform:none}}
+.panel .tutamac{width:40px;height:5px;border-radius:3px;background:var(--cizgi);margin:4px auto 14px}
+.panel h3{font-family:Georgia,serif;font-weight:normal;font-size:21px;margin:0 0 4px}
+.panel p.aciklama{color:var(--soluk);font-size:14px;margin:0 0 16px}
+.secim{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.secim label{border:1.5px dashed #CDBF9C;border-radius:14px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--altin-koyu);font-size:14px;font-weight:600;cursor:pointer;background:#FDFBF6}
+.secim label svg.i{width:28px;height:28px}
+.secim input{display:none}
+.onizlemeler{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.onizlemeler div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#EEF0F3;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--kirmizi)}
+.onizlemeler img{width:100%;height:100%;object-fit:cover}
+.onizlemeler button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:11px;background:rgba(16,24,32,.65);color:#fff;font-size:14px;line-height:22px}
+textarea{width:100%;border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:none;height:64px;margin-bottom:14px;background:#fff;color:var(--yazi)}
+textarea:focus{outline:2px solid var(--altin-acik);border-color:transparent}
+.ana-dugme{width:100%;height:52px;border-radius:14px;background:var(--lacivert);color:#fff;font-size:16px;font-weight:600}
+.ana-dugme:disabled{opacity:.4}
+.ilerleme{height:4px;border-radius:2px;background:var(--cizgi);overflow:hidden;margin-bottom:12px}
+.ilerleme i{display:block;height:100%;width:0;background:var(--altin);transition:width .2s}
+
+.gorunum{position:fixed;inset:0;z-index:30;background:#0E1522;display:flex;flex-direction:column}
+.gorunum .ust{display:flex;align-items:center;gap:6px;padding:calc(var(--ust) + 8px) 8px 8px;color:#fff}
+.gorunum .ust b{flex:1;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gorunum .ust button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff}
+.gorunum .govde{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
+.gorunum img{max-width:100%;max-height:100%}
+.gorunum .ust button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff}
+.gorunum .govde.pdf{display:block;padding:8px;text-align:center;-webkit-overflow-scrolling:touch}
+.gorunum .govde.pdf canvas{display:block;margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.acilis{color:#C7CCD3;font-size:15px;text-align:center;padding:24px}
+
+.bildirim{position:fixed;left:16px;right:16px;bottom:calc(var(--alt) + 86px);background:var(--yazi);color:#fff;border-radius:12px;padding:13px 16px;font-size:15px;z-index:40;display:flex;gap:10px;align-items:center;animation:yuk .2s ease}
+.bildirim svg.i{color:#7DD3A8}
+.menu{position:absolute;right:14px;top:calc(var(--ust) + 56px);background:#fff;color:var(--yazi);border-radius:12px;box-shadow:0 8px 24px rgba(16,24,32,.18);overflow:hidden;z-index:10;min-width:180px}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;padding:13px 16px;font-size:15px;text-align:left}
+.menu button+button{border-top:1px solid var(--cizgi)}
+.iletisim{margin:26px 4px 0;color:var(--soluk);font-size:13px;text-align:center}
+.iletisim a{color:var(--lacivert);text-decoration:none;font-weight:600}
+.yukleniyor{padding:60px 0;text-align:center;color:var(--soluk)}
+</style>
+</head>
+<body>
+
+<!-- ============ GİRİŞ ============ -->
+<section id="giris" class="gizli">
+  <img class="logo" src="logo-koyu.png" alt="CAN Mali Müşavirlik">
+  <div class="alt-baslik">Mükellef Portalı</div>
+  <div id="girisPin">
+    <h1 style="text-align:center">Hoş geldiniz</h1>
+    <p>Size verilen 6 haneli şifreyi girin</p>
+    <div class="pin" id="pinKutu"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <input id="pinGir" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <div id="girisHata"></div>
+    <div class="tus-takimi" id="tuslar"></div>
+  </div>
+  <div id="anahtarYok" class="anahtar-yok gizli">
+    <h1>Bağlantı gerekli</h1>
+    <p>Bu uygulamayı mali müşavirinizin size gönderdiği <b>kişisel bağlantıdan</b> açın.</p>
+  </div>
+</section>
+
+<!-- ============ UYGULAMA ============ -->
+<section id="uyg" class="gizli">
+  <div id="anaSayfa">
+    <header class="ust">
+      <div class="satir">
+        <img class="logo" src="logo-koyu.png" alt="CAN Mali Müşavirlik">
+        <button class="menu-dugme" id="menuDugme" aria-label="Menü"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+      </div>
+      <div class="karsilama">
+        <small id="selam">İyi günler</small>
+        <h2 id="mukAd"></h2>
+        <div class="vkn" id="mukVkn"></div>
+      </div>
+      <div style="height:34px"></div>
+      <div class="menu gizli" id="menu">
+        <button id="yenileDugme"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Yenile</button>
+        <button id="cikisDugme"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Çıkış yap</button>
+      </div>
+    </header>
+    <main>
+      <div class="kutular" id="kutular"></div>
+      <div id="kurulum"></div>
+      <div class="bolum-baslik"><h3>Son eklenenler</h3><span id="sonSayi"></span></div>
+      <div class="liste" id="sonListe"><div class="yukleniyor">Yükleniyor…</div></div>
+      <div class="iletisim">Sorunuz mu var? <a id="telLink" href="tel:+905457381003">Bizi arayın</a> · <a id="waLink" href="https://wa.me/905457381003">WhatsApp</a></div>
+    </main>
+  </div>
+
+  <div id="altSayfa" class="gizli">
+    <div class="sayfa-ust">
+      <button id="geriDugme" aria-label="Geri"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h2 id="altBaslik"></h2>
+    </div>
+    <main id="altIcerik"></main>
+  </div>
+
+  <div class="alt-cubuk">
+    <button class="gonder-dugme" id="gonderAc">
+      <svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      Belge Gönder
+    </button>
+  </div>
+</section>
+
+<template id="gonderSablon">
+  <div class="katman" data-katman>
+    <div class="panel">
+      <div class="tutamac"></div>
+      <h3>Belge gönder</h3>
+      <p class="aciklama">Fiş, fatura ya da evrakın fotoğrafını çekin; doğrudan mali müşavirinize ulaşır.</p>
+      <div class="secim">
+        <label><input type="file" accept="image/*" capture="environment" data-sec multiple>
+          <svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotoğraf çek</label>
+        <label><input type="file" accept="image/*,application/pdf" data-sec multiple>
+          <svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Dosya seç</label>
+      </div>
+      <div class="onizlemeler" data-onizleme></div>
+      <textarea data-not placeholder="Not ekleyin (isteğe bağlı) — örn. Kasım market fişleri"></textarea>
+      <div class="ilerleme gizli" data-ilerleme><i></i></div>
+      <button class="ana-dugme" data-gonder disabled>Gönder</button>
+    </div>
+  </div>
+</template>
+
+<script>
+'use strict';
+/* ---------------- yardımcılar ---------------- */
+const $ = s => document.querySelector(s);
+const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const IKON = {
+  belge:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  takvim:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  grafik:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+  lira:'<path d="M9 4v14a5 5 0 0 0 8-4"/><path d="m6 11 8-3M6 15l8-3"/>',
+  zarf:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  gonderilen:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  klasor:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  ileri:'<path d="m9 18 6-6-6-6"/>',
+  tamam:'<path d="M20 6 9 17l-5-5"/>',
+  kapat:'<path d="M18 6 6 18M6 6l12 12"/>',
+  paylas:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
+  indir:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  ekle:'<path d="M12 5v14M5 12h14"/>',
+  bilgi:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+};
+const svg = (ad, ek='') => `<svg class="i" ${ek} viewBox="0 0 24 24">${IKON[ad]||IKON.belge}</svg>`;
+const kac = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tarihYaz = ms => { const d=new Date(ms); return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}`; };
+const boyutYaz = b => b < 1024*1024 ? Math.max(1,Math.round(b/1024))+' KB' : (b/1048576).toFixed(1).replace('.',',')+' MB';
+const ayAdi = a => { const [y,m]=a.split('-'); return `${AYLAR[+m-1]} ${y}`; };
+
+/* ---------------- durum ---------------- */
+const url = new URL(location.href);
+const urlAnahtar = url.searchParams.get('k');
+if (urlAnahtar && urlAnahtar !== localStorage.getItem('cm_anahtar')) { localStorage.setItem('cm_anahtar', urlAnahtar); localStorage.removeItem('cm_oturum'); }
+let anahtar = urlAnahtar || localStorage.getItem('cm_anahtar') || '';
+let oturum = localStorage.getItem('cm_oturum') || '';
+let veri = null;
+const GORULEN = 'cm_gorulen';
+let sonGiris = +localStorage.getItem(GORULEN) || 0;
+
+// Ana ekrana eklenen uygulama, eklendiği sayfanın adresiyle (?k=… dahil) açılır;
+// bu yüzden manifest'te start_url yok ve adres çubuğundaki anahtar silinmez.
+
+// Tüm istekler tek uca gider: yerelde server.js, yayında Google Apps Script.
+// Apps Script tarayıcıdan ön kontrolsüz POST ister: text/plain gövde, özel başlık yok.
+const API = window.PORTAL_API || 'api/cagir';
+async function cagir(islem, ek={}) {
+  let r;
+  try {
+    r = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({islem, oturum, ...ek})});
+  } catch { throw new Error('İnternet bağlantınızı kontrol edin'); }
+  const j = await r.json().catch(() => ({hata:'Bir sorun oluştu', kod:500}));
+  if (j.hata) {
+    if (j.kod === 401 && islem !== 'giris') { cikis(); throw new Error('oturum'); }
+    throw new Error(j.hata);
+  }
+  return j;
+}
+const blobOnbellek = new Map();
+async function dosyaBlob(d) {
+  if (blobOnbellek.has(d.id)) return blobOnbellek.get(d.id);
+  const j = await cagir('dosya', {id: d.id});
+  const ham = atob(j.veri); const b = new Uint8Array(ham.length);
+  for (let i = 0; i < ham.length; i++) b[i] = ham.charCodeAt(i);
+  const blob = new Blob([b], {type: j.mime});
+  blobOnbellek.set(d.id, blob);
+  return blob;
+}
+
+/* ---------------- giriş ---------------- */
+let pin = '';
+function girisGoster() {
+  $('#uyg').classList.add('gizli'); $('#giris').classList.remove('gizli');
+  if (!anahtar) { $('#girisPin').classList.add('gizli'); $('#anahtarYok').classList.remove('gizli'); return; }
+  const t = $('#tuslar'); t.innerHTML = '';
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k => {
+    const b = document.createElement('button'); b.textContent = k; if (!k) b.className = 'bos';
+    b.onclick = () => tus(k); t.appendChild(b);
+  });
+  pinCiz();
+}
+function pinCiz(){ [...$('#pinKutu').children].forEach((s,i)=>s.classList.toggle('dolu', i < pin.length)); }
+function tus(k) {
+  $('#girisHata').textContent = '';
+  if (k === '⌫') pin = pin.slice(0,-1); else if (pin.length < 6) pin += k;
+  pinCiz();
+  if (pin.length === 6) girisYap();
+}
+document.addEventListener('keydown', e => {
+  if ($('#giris').classList.contains('gizli')) return;
+  if (/^\d$/.test(e.key)) tus(e.key); else if (e.key === 'Backspace') tus('⌫');
+});
+async function girisYap() {
+  try {
+    $('#girisHata').textContent = 'Kontrol ediliyor…';
+    const j = await cagir('giris', {anahtar, pin});
+    oturum = j.oturum; localStorage.setItem('cm_oturum', oturum);
+    pin = ''; $('#girisHata').textContent = ''; await baslat();
+  } catch (e) {
+    $('#girisHata').textContent = e.message; pin = ''; pinCiz();
+    navigator.vibrate && navigator.vibrate(80);
+  }
+}
+function cikis() {
+  localStorage.removeItem('cm_oturum'); oturum = ''; veri = null; girisGoster();
+}
+
+/* ---------------- ana ekran ---------------- */
+async function baslat() {
+  if (!oturum) return girisGoster();
+  $('#giris').classList.add('gizli'); $('#uyg').classList.remove('gizli');
+  try { veri = await cagir('liste'); } catch (e) { if (e.message !== 'oturum') $('#sonListe').innerHTML = `<div class="bos-liste">${kac(e.message)}</div>`; return; }
+  const s = new Date().getHours();
+  $('#selam').textContent = s < 6 ? 'İyi geceler' : s < 12 ? 'Günaydın' : s < 18 ? 'İyi günler' : 'İyi akşamlar';
+  $('#mukAd').textContent = veri.ad; $('#mukVkn').textContent = (veri.vkn.length === 11 ? 'TCKN ' : 'VKN ') + veri.vkn;
+  kutulariCiz(); sonlariCiz(); kurulumIpucu(); kurulumEkrani();
+  // bir sonraki açılışta "YENİ" etiketi bugünden sonrakilere çıksın
+  setTimeout(() => localStorage.setItem(GORULEN, Date.now()), 4000);
+}
+
+function kutulariCiz() {
+  const k = $('#kutular'); k.innerHTML = '';
+  for (const b of veri.bolumler) {
+    const say = b.tur === 'donem' ? b.donemler.reduce((t,d)=>t+d.gruplar.reduce((x,g)=>x+g.dosyalar.length,0),0) : b.dosyalar.length;
+    const yeni = bolumDosyalari(b).filter(d => sonGiris && d.tarih > sonGiris).length;
+    let alt = say + ' belge';
+    if (b.tur === 'donem' && b.donemler[0]) alt = 'Son: ' + ayAdi(b.donemler[0].ay);
+    else if (b.dosyalar[0]) alt = tarihYaz(b.dosyalar[0].tarih);
+    const el = document.createElement('button');
+    el.className = 'kutu' + (b.ikon === 'zarf' && yeni ? ' uyari' : '');
+    el.innerHTML = `<span class="ikon">${svg(b.ikon)}</span><span><b>${kac(b.baslik)}${yeni?` <span class="yeni" style="margin-left:4px">${yeni} YENİ</span>`:''}</b><small>${kac(alt)}</small></span>`;
+    el.onclick = () => bolumAc(b);
+    k.appendChild(el);
+  }
+}
+function bolumDosyalari(b) {
+  return b.tur === 'donem' ? b.donemler.flatMap(d => d.gruplar.flatMap(g => g.dosyalar)) : b.dosyalar;
+}
+function dosyaSatir(d, altYazi) {
+  const tip = d.tur === 'pdf' ? 'pdf' : d.tur === 'resim' ? 'resim' : 'diger';
+  const etiket = d.tur === 'pdf' ? 'PDF' : d.tur === 'resim' ? 'FOTO' : d.uzanti.toUpperCase().slice(0,4);
+  const yeni = sonGiris && d.tarih > sonGiris;
+  const b = document.createElement('button'); b.className = 'dosya';
+  b.innerHTML = `<span class="tip ${tip}">${etiket}</span>
+    <span class="bilgi"><div class="ad">${kac(d.ad)}${yeni?'<span class="yeni">YENİ</span>':''}</div>
+    <div class="alt">${kac(altYazi ?? [d.alt, tarihYaz(d.tarih)].filter(Boolean).join(' · '))}</div></span>${svg('ileri')}`;
+  b.onclick = () => dosyaAc(d);
+  return b;
+}
+function sonlariCiz() {
+  const l = $('#sonListe'); l.innerHTML = '';
+  if (!veri.son.length) { l.innerHTML = '<div class="bos-liste">Henüz belge yok.</div>'; return; }
+  for (const d of veri.son) l.appendChild(dosyaSatir(d, `${d.bolum} · ${tarihYaz(d.tarih)}`));
+}
+
+/* ---------------- alt sayfalar ---------------- */
+function bolumAc(b) {
+  history.pushState({sayfa: b.anahtar}, '');
+  bolumCiz(b);
+}
+function bolumCiz(b) {
+  $('#anaSayfa').classList.add('gizli'); $('#altSayfa').classList.remove('gizli');
+  $('#altBaslik').textContent = b.baslik;
+  const ic = $('#altIcerik'); ic.innerHTML = '';
+  if (b.tur === 'donem') {
+    b.donemler.forEach((d, i) => {
+      const say = d.gruplar.reduce((x,g)=>x+g.dosyalar.length,0);
+      const ay = document.createElement('div'); ay.className = 'ay' + (i === 0 ? ' acik' : '');
+      ay.innerHTML = `<button><span>${ayAdi(d.ay)}<small>${say} belge</small></span>${svg('ileri')}</button><div class="icerik"></div>`;
+      ay.firstChild.onclick = () => ay.classList.toggle('acik');
+      const icerik = ay.querySelector('.icerik');
+      for (const g of d.gruplar) {
+        const ga = document.createElement('div'); ga.className = 'grup-ad'; ga.textContent = g.ad; icerik.appendChild(ga);
+        g.dosyalar.forEach(f => icerik.appendChild(dosyaSatir(f)));
+      }
+      ic.appendChild(ay);
+    });
+    if (!b.donemler.length) ic.innerHTML = '<div class="liste"><div class="bos-liste">Henüz belge yok.</div></div>';
+  } else {
+    const l = document.createElement('div'); l.className = 'liste';
+    if (!b.dosyalar.length) l.innerHTML = '<div class="bos-liste">Henüz belge yok.</div>';
+    b.dosyalar.forEach(f => l.appendChild(dosyaSatir(f)));
+    ic.appendChild(l);
+  }
+  scrollTo(0,0);
+}
+function anaSayfaya() {
+  $('#altSayfa').classList.add('gizli'); $('#anaSayfa').classList.remove('gizli');
+}
+$('#geriDugme').onclick = () => history.back();
+addEventListener('popstate', e => {
+  const g = document.querySelector('.gorunum'); if (g) { g.remove(); return; }
+  const k = document.querySelector('[data-katman]'); if (k) { k.remove(); return; }
+  if (e.state && e.state.sayfa && veri) { const b = veri.bolumler.find(x => x.anahtar === e.state.sayfa); if (b) return bolumCiz(b); }
+  anaSayfaya();
+});
+
+/* ---------------- dosya görüntüleme ---------------- */
+async function dosyaAc(d) {
+  history.pushState({gorunum: 1}, '');
+  const g = document.createElement('div'); g.className = 'gorunum';
+  g.innerHTML = `<div class="ust"><button data-k aria-label="Kapat">${svg('kapat')}</button><b>${kac(d.ad)}</b>
+    <button data-p aria-label="Paylaş">${svg('paylas')}</button><button data-i aria-label="İndir">${svg('indir')}</button></div>
+    <div class="govde"><div class="acilis">Açılıyor…</div></div>`;
+  g.querySelector('[data-k]').onclick = () => history.back();
+  g.querySelector('[data-p]').onclick = () => paylas(d);
+  g.querySelector('[data-i]').onclick = () => indir(d);
+  document.body.appendChild(g);
+  const govde = g.querySelector('.govde');
+  try {
+    const blob = await dosyaBlob(d);
+    if (!g.isConnected) return;
+    if (d.tur === 'resim') {
+      govde.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="">`;
+    } else if (d.tur === 'pdf') {
+      govde.classList.add('pdf'); govde.innerHTML = '';
+      await pdfCiz(blob, govde, g);
+    } else {
+      govde.innerHTML = `<div class="acilis">Bu belge telefonda önizlenemiyor.<br><br><button class="ana-dugme" style="width:auto;padding:0 22px">İndir</button></div>`;
+      govde.querySelector('button').onclick = () => indir(d);
+    }
+  } catch (e) {
+    if (e.message !== 'oturum') govde.innerHTML = `<div class="acilis">${kac(e.message)}</div>`;
+  }
+}
+// PDF'ler sayfa sayfa çizilir: iPhone dahil her telefonda aynı görünür, belge başka sunucuya gitmez
+let pdfjs = null;
+async function pdfCiz(blob, yer, katman) {
+  if (!pdfjs) {
+    pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+  }
+  const belge = await pdfjs.getDocument({data: new Uint8Array(await blob.arrayBuffer())}).promise;
+  const genislik = Math.min(yer.clientWidth || innerWidth, 900) - 16;
+  const oran = Math.min(window.devicePixelRatio || 1, 2.5);
+  for (let n = 1; n <= belge.numPages; n++) {
+    if (!katman.isConnected) return;
+    const sayfa = await belge.getPage(n);
+    const v1 = sayfa.getViewport({scale: 1});
+    const v = sayfa.getViewport({scale: genislik / v1.width * oran});
+    const c = document.createElement('canvas'); c.width = v.width; c.height = v.height;
+    c.style.width = genislik + 'px'; c.style.height = (v.height / oran) + 'px';
+    yer.appendChild(c);
+    await sayfa.render({canvasContext: c.getContext('2d'), viewport: v}).promise;
+  }
+}
+async function indir(d) {
+  try {
+    const blob = await dosyaBlob(d);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = d.dosyaAdi;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { if (e.message !== 'oturum') bildir(e.message); }
+}
+async function paylas(d) {
+  try {
+    const blob = await dosyaBlob(d);
+    const f = new File([blob], d.dosyaAdi, {type: blob.type});
+    if (navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f], title:d.ad});
+    else indir(d);
+  } catch (e) { if (e.name !== 'AbortError') bildir('Paylaşılamadı'); }
+}
+
+/* ---------------- belge gönderme ---------------- */
+$('#gonderAc').onclick = () => {
+  history.pushState({katman: 1}, '');
+  const k = $('#gonderSablon').content.firstElementChild.cloneNode(true);
+  const secilen = [];
+  const oniz = k.querySelector('[data-onizleme]'), gonder = k.querySelector('[data-gonder]');
+  k.addEventListener('click', e => { if (e.target === k) history.back(); });
+  const ciz = () => {
+    oniz.innerHTML = '';
+    secilen.forEach((f, i) => {
+      const d = document.createElement('div');
+      if (f.type.startsWith('image/')) { const im = document.createElement('img'); im.src = URL.createObjectURL(f); d.appendChild(im); }
+      else d.textContent = 'PDF';
+      const x = document.createElement('button'); x.textContent = '×'; x.onclick = () => { secilen.splice(i,1); ciz(); };
+      d.appendChild(x); oniz.appendChild(d);
+    });
+    gonder.disabled = !secilen.length;
+    gonder.textContent = secilen.length ? `${secilen.length} belge gönder` : 'Gönder';
+  };
+  k.querySelectorAll('[data-sec]').forEach(inp => inp.onchange = () => { secilen.push(...inp.files); inp.value = ''; ciz(); });
+  gonder.onclick = async () => {
+    gonder.disabled = true; const il = k.querySelector('[data-ilerleme]'); il.classList.remove('gizli');
+    const not = k.querySelector('[data-not]').value.trim();
+    try {
+      for (let i = 0; i < secilen.length; i++) {
+        gonder.textContent = `Gönderiliyor ${i+1}/${secilen.length}…`;
+        const f = await kucult(secilen[i]);
+        if (f.size > 20*1024*1024) throw new Error(`${f.name}: en fazla 20 MB gönderilebilir`);
+        await cagir('yukle', {ad: f.name, mime: f.type || 'application/pdf', not, veri: await base64(f)});
+        il.firstChild.style.width = ((i+1)/secilen.length*100) + '%';
+      }
+      history.back();
+      bildir(`${secilen.length} belge gönderildi`);
+      veri = await cagir('liste'); kutulariCiz(); sonlariCiz();
+    } catch (e) { gonder.disabled = false; gonder.textContent = 'Tekrar dene'; bildir(e.message); }
+  };
+  document.body.appendChild(k);
+};
+const base64 = f => new Promise((ok, red) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => red(new Error('Dosya okunamadı')); r.readAsDataURL(f); });
+// Telefon fotoğrafları 4-8 MB olur; okunabilirliği bozmadan ~2000 px JPEG'e indirilir
+async function kucult(f) {
+  if (!f.type.startsWith('image/') || f.size < 900*1024) return f;
+  try {
+    const bmp = await createImageBitmap(f, {imageOrientation:'from-image'});
+    const o = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width*o); c.height = Math.round(bmp.height*o);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return new File([blob], f.name.replace(/\.\w+$/, '') + '.jpg', {type:'image/jpeg'});
+  } catch { return f; }
+}
+
+function bildir(m) {
+  document.querySelectorAll('.bildirim').forEach(x=>x.remove());
+  const b = document.createElement('div'); b.className = 'bildirim'; b.innerHTML = svg('tamam') + kac(m);
+  document.body.appendChild(b); setTimeout(() => b.remove(), 2800);
+}
+
+/* ---------------- menü ---------------- */
+$('#menuDugme').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('gizli'); };
+document.addEventListener('click', () => $('#menu').classList.add('gizli'));
+$('#cikisDugme').onclick = cikis;
+$('#yenileDugme').onclick = async () => { $('#sonListe').innerHTML = '<div class="yukleniyor">Yenileniyor…</div>'; try { veri = await cagir('liste', {yenile:true}); kutulariCiz(); sonlariCiz(); } catch (e) { bildir(e.message); } };
+
+/* ---------------- ana ekrana ekleme ---------------- */
+// Web uygulaması kendini kuramaz (Apple ve Google izin vermez). En kısa yol gösterilir:
+// Android/Chrome → tek dokunuşla "Yükle"; iPhone → Paylaş › Ana Ekrana Ekle; uygulama içi tarayıcı → Safari/Chrome'da aç.
+let kurulumOlayi = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurulumOlayi = e; if (veri) kurulumIpucu(); });
+addEventListener('appinstalled', () => { localStorage.setItem('cm_kuruldu', 1); document.querySelector('.kurulum-ekran')?.remove(); $('#kurulum').innerHTML = ''; });
+const UA = navigator.userAgent;
+const IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const UYGULAMA_ICI = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Telegram|GSA\//.test(UA);
+const uygulamada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function kurulumAdimlari() {
+  if (UYGULAMA_ICI) return {
+    baslik: 'Önce tarayıcıda açın',
+    adimlar: [IOS ? 'Sağ üstteki <b>•••</b> ya da pusula simgesine dokunup <b>Safari\'de Aç</b>\'ı seçin.' : 'Sağ üstteki <b>⋮</b> menüsünden <b>Chrome\'da aç</b>\'ı seçin.',
+              'Açılan sayfada bu ekran tekrar gelir; oradan ana ekrana ekleyin.'],
+    kopyala: true };
+  if (IOS) return {
+    baslik: 'Ana ekrana ekleyin',
+    adimlar: [`Safari'de <b>Paylaş</b> ${svg('paylas','style="width:18px;height:18px;vertical-align:-3px;color:#1B2B4B"')} düğmesine dokunun <span class="soluk">(altta ya da <b>•••</b> menüsünde)</span>.`,
+              `Listeyi kaydırıp <b>Ana Ekrana Ekle</b> ${svg('ekle','style="width:18px;height:18px;vertical-align:-3px;color:#1B2B4B;border:1.5px solid;border-radius:4px"')}'ye dokunun.`,
+              'Sağ üstte <b>Ekle</b>\'ye dokunun. CAN simgesi ana ekranınıza gelir.'] };
+  if (kurulumOlayi) return {baslik: 'Telefonunuza yükleyin', adimlar: ['Aşağıdaki düğmeye dokunun, sonra <b>Yükle</b>\'yi onaylayın.'], dugme: true};
+  return {
+    baslik: 'Ana ekrana ekleyin',
+    adimlar: ['Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokunun.', '<b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>\'yi seçin.'] };
+}
+
+function kurulumEkrani(zorla) {
+  if (uygulamada() || localStorage.getItem('cm_kuruldu')) return;
+  const gec = +localStorage.getItem('cm_kurulum_gec') || 0;
+  if (!zorla && Date.now() - gec < 3 * 864e5) return;
+  const k = kurulumAdimlari();
+  const el = document.createElement('div'); el.className = 'kurulum-ekran';
+  el.innerHTML = `<div class="kart">
+      <img src="ikon-192.png" alt="" class="uygulama-ikon">
+      <h3>${k.baslik}</h3>
+      <p class="aciklama">Belgelerinize her zaman tek dokunuşla ulaşın.</p>
+      <ol>${k.adimlar.map(x => `<li>${x}</li>`).join('')}</ol>
+      ${k.dugme ? '<button class="ana-dugme" data-yukle>Uygulamayı yükle</button>' : ''}
+      ${k.kopyala ? '<button class="ana-dugme" data-kopyala>Bağlantıyı kopyala</button>' : ''}
+      ${IOS && !UYGULAMA_ICI ? '<p class="not">Ana ekrandan ilk açışta şifrenizi bir kez daha girmeniz istenir.</p>' : ''}
+      <button class="gec" data-gec>Şimdilik geç</button>
+    </div>`;
+  el.querySelector('[data-gec]').onclick = () => { localStorage.setItem('cm_kurulum_gec', Date.now()); el.remove(); kurulumIpucu(); };
+  const y = el.querySelector('[data-yukle]');
+  if (y) y.onclick = async () => { kurulumOlayi.prompt(); const c = await kurulumOlayi.userChoice; if (c.outcome === 'accepted') { localStorage.setItem('cm_kuruldu', 1); el.remove(); } };
+  const kp = el.querySelector('[data-kopyala]');
+  if (kp) kp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); kp.textContent = 'Kopyalandı — tarayıcıya yapıştırın'; } catch { prompt('Bağlantıyı kopyalayın:', location.href); } };
+  document.body.appendChild(el);
+}
+
+function kurulumIpucu() {
+  const yer = $('#kurulum'); yer.innerHTML = '';
+  if (uygulamada() || localStorage.getItem('cm_kuruldu')) return;
+  yer.innerHTML = `<button class="kurulum">${svg('indir')}<div><b>Uygulama olarak ekleyin</b><br><span>Ana ekranınızdan tek dokunuşla açılsın</span></div>${svg('ileri')}</button>`;
+  yer.firstChild.onclick = () => kurulumEkrani(true);
+}
+
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});
+baslat();
+</script>
+</body>
+</html>
