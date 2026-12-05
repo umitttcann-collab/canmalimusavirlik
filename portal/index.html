@@ -183,6 +183,20 @@ textarea:focus{outline:2px solid var(--altin-acik);border-color:transparent}
 .bakis:not(.gizli)~#altSayfa .sayfa-ust{top:calc(var(--ust) + 46px)}
 .arama{width:100%;height:46px;border:1px solid var(--cizgi);border-radius:12px;padding:0 14px;font-size:16px;margin-bottom:12px;background:var(--kart)}
 .muk .tip{background:#EEF1F6;color:var(--lacivert)}
+.muk-satir{display:flex;align-items:stretch;border-top:1px solid var(--cizgi)}
+.muk-satir:first-child{border-top:0}
+.muk-satir .dosya{border-top:0;flex:1;min-width:0}
+.muk-satir .yonet{flex:none;width:52px;display:flex;align-items:center;justify-content:center;color:var(--altin-koyu);border-left:1px solid var(--cizgi)}
+.bakis .ikincil{background:transparent;color:#1B2B4B;border:1px solid #1B2B4B}
+.yonet-sifre{background:#F7F4EC;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--soluk)}
+.yonet-sifre b{display:block;font-size:26px;letter-spacing:.18em;color:var(--yazi);font-weight:600;margin-top:2px}
+.yonet-dugmeler{display:flex;flex-direction:column;gap:10px}
+.ikinci-dugme{width:100%;height:48px;border-radius:14px;border:1px solid var(--cizgi);background:#fff;color:var(--lacivert);font-size:15px;font-weight:600}
+.ikinci-dugme.tehlike{color:var(--kirmizi)}
+.ikinci-dugme.emin{background:var(--kirmizi);color:#fff;border-color:var(--kirmizi)}
+.yonet-pin{display:flex;gap:8px;align-items:center;margin:-2px 0 2px;color:var(--soluk);font-size:13px}
+.yonet-pin input{width:110px;height:38px;border:1px solid var(--cizgi);border-radius:10px;padding:0 10px;font-size:16px;letter-spacing:.12em}
+.kutu.yonetici .ikon{background:#E9EDF4;color:var(--lacivert)}
 .muk .pasif{color:var(--soluk-2);font-size:11px;margin-left:6px}
 .iletisim{margin:26px 4px 0;color:var(--soluk);font-size:13px;text-align:center}
 .iletisim a{color:var(--lacivert);text-decoration:none;font-weight:600}
@@ -212,7 +226,7 @@ textarea:focus{outline:2px solid var(--altin-acik);border-color:transparent}
 
 <!-- ============ UYGULAMA ============ -->
 <section id="uyg" class="gizli">
-  <div class="bakis gizli" id="bakis"><span id="bakisAd"></span><button id="bakisDon">Kendi portalım</button></div>
+  <div class="bakis gizli" id="bakis"><span id="bakisAd"></span><button class="ikincil" id="bakisYonet">Paylaş · Şifre</button><button id="bakisDon">Kendi portalım</button></div>
   <div id="anaSayfa">
     <header class="ust">
       <div class="satir">
@@ -290,6 +304,8 @@ const IKON = {
   zarf:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   gonderilen:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
   levha:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8.5h10M7 12.5h6"/><path d="M9 17v3M15 17v3"/>',
+  kisiler:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  anahtar:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/>',
   klasor:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   ileri:'<path d="m9 18 6-6-6-6"/>',
   tamam:'<path d="M20 6 9 17l-5-5"/>',
@@ -463,6 +479,11 @@ async function baslat() {
 
 function kutulariCiz() {
   const k = $('#kutular'); k.innerHTML = '';
+  if (veri.yonetici && !bakilan) {
+    const y = document.createElement('button'); y.className = 'kutu yonetici';
+    y.innerHTML = `<span class="ikon">${svg('kisiler')}</span><span><b>Mükellef portalları</b><small>Bak · paylaş · şifre</small></span>`;
+    y.onclick = portallarAc; k.appendChild(y);
+  }
   for (const b of veri.bolumler) {
     const say = b.tur === 'donem' ? b.donemler.reduce((t,d)=>t+d.gruplar.reduce((x,g)=>x+g.dosyalar.length,0),0) : b.dosyalar.length;
     const yeni = bolumDosyalari(b).filter(d => sonGiris && d.tarih > sonGiris).length;
@@ -580,12 +601,15 @@ async function portallarCiz() {
     const s = mukListe.filter(m => !q || m.ad.toLocaleLowerCase('tr').includes(q) || m.vkn.includes(q));
     l.innerHTML = s.length ? '' : '<div class="bos-liste">Eşleşen mükellef yok.</div>';
     for (const m of s) {
+      const satir = document.createElement('div'); satir.className = 'muk-satir';
       const b = document.createElement('button'); b.className = 'dosya muk';
       b.innerHTML = `<span class="tip">${kac(m.ad.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, '').slice(0, 2).toLocaleUpperCase('tr'))}</span>
         <span class="bilgi"><div class="ad">${kac(m.ad)}${m.aktif ? '' : '<span class="pasif">portal kapalı</span>'}</div>
         <div class="alt">${m.vkn.length === 11 ? 'TCKN' : 'VKN'} ${kac(m.vkn)}</div></span>${svg('ileri')}`;
       b.onclick = () => portalaBak(m);
-      l.appendChild(b);
+      const y = document.createElement('button'); y.className = 'yonet'; y.setAttribute('aria-label', m.ad + ' paylaş / şifre');
+      y.innerHTML = svg('anahtar'); y.onclick = () => yonetAc(m);
+      satir.append(b, y); l.appendChild(satir);
     }
   };
   ara.oninput = ciz; ciz();
@@ -598,6 +622,63 @@ async function portalaBak(m) {
   $('#mukAd').textContent = bakilan ? bakilan.ad : ''; $('#mukVkn').textContent = '';
   bakisCiz();
   await baslat();
+}
+
+// Mükellefin portalını yönet: bağlantı + geçici şifreyi paylaş, yeni geçici şifre ver, portalı aç/kapat
+function yonetAc(m) {
+  history.pushState({katman: 1}, '');
+  const k = document.createElement('div'); k.className = 'katman'; k.dataset.katman = '';
+  k.innerHTML = '<div class="panel"><div class="tutamac"></div><div data-ic><div class="yukleniyor" style="padding:30px 0">Yükleniyor…</div></div></div>';
+  k.addEventListener('click', e => { if (e.target === k) history.back(); });
+  document.body.appendChild(k);
+  const ic = k.querySelector('[data-ic]');
+  const yukle = async (islem, ek = {}) => {
+    try { yonetCiz(k, ic, await cagir(islem, {hedef: m.klasor, ...ek})); }
+    catch (e) { if (e.message !== 'oturum') { if (ic.querySelector('.yonet-dugmeler')) bildir(e.message); else ic.innerHTML = `<div class="bos-liste">${kac(e.message)}</div>`; } }
+  };
+  k._yukle = yukle;
+  yukle('portalBilgi');
+}
+function yonetCiz(k, ic, p) {
+  // listedeki açık/kapalı bilgisi güncel kalsın
+  const lm = mukListe && mukListe.find(x => x.klasor === p.klasor); if (lm) lm.aktif = p.aktif;
+  const son = p.son ? 'Son giriş: ' + tarihYaz(p.son) : 'Henüz girmedi';
+  ic.innerHTML = `<h3>${kac(p.ad)}</h3>
+    <p class="aciklama">${p.vkn.length === 11 ? 'TCKN' : 'VKN'} ${kac(p.vkn)} · Portal <b style="color:${p.aktif ? 'var(--yesil)' : 'var(--kirmizi)'}">${p.aktif ? 'açık' : 'kapalı'}</b> · ${son}</p>
+    <div class="yonet-sifre">${p.gecici ? 'Geçici şifre<b>' + kac(p.gecici) + '</b>İlk girişte mükellef kendi şifresini belirleyecek.'
+      : 'Mükellef kendi şifresini belirledi, şifre görünmez. Unuttuysa aşağıdan yeni geçici şifre verin.'}</div>
+    <div class="yonet-dugmeler">
+      ${p.aktif ? '<button class="ana-dugme" data-paylas>' + (p.gecici ? 'Bağlantı ve şifreyi paylaş' : 'Bağlantıyı paylaş') + '</button>'
+                 : '<button class="ana-dugme" data-ac>Portalı aç</button>'}
+      ${p.baglanti ? '<button class="ikinci-dugme" data-kopya>Bağlantıyı kopyala</button>' : ''}
+      <label class="yonet-pin">Şifreyi siz belirleyin (isteğe bağlı): <input inputmode="numeric" maxlength="6" placeholder="otomatik" data-pin></label>
+      <button class="ikinci-dugme" data-sifre>Yeni geçici şifre ver</button>
+      ${p.aktif ? '<button class="ikinci-dugme tehlike" data-kapat>Portalı kapat</button>' : ''}
+    </div>`;
+  const metin = () => p.gecici
+    ? `Merhaba ${p.ad},\nCAN Mali Müşavirlik mükellef portalınız hazır. Belgelerinizi telefonunuzdan görebilir, fiş ve faturalarınızı bize gönderebilirsiniz.\n\nBağlantı: ${p.baglanti}\nİlk giriş şifresi: ${p.gecici}\n\nİlk girişte kendi 6 haneli şifrenizi belirleyeceksiniz. Bağlantıyı açınca "Ana ekrana ekle" ile uygulama gibi kullanabilirsiniz.`
+    : `Merhaba ${p.ad},\nCAN Mali Müşavirlik mükellef portalınız: ${p.baglanti}\nKendi belirlediğiniz şifreyle girebilirsiniz.`;
+  const kopyala = async t => { try { await navigator.clipboard.writeText(t); bildir('Kopyalandı'); } catch { prompt('Kopyalayın:', t); } };
+  const q = s => ic.querySelector(s);
+  // geri alınamayan işlemler iki dokunuşla: ilk dokunuş "Emin misiniz?" sorar
+  const iki = (b, soru, is) => b && (b.onclick = () => {
+    if (!b.classList.contains('emin')) { const eski = b.textContent; b.classList.add('emin'); b.textContent = soru;
+      setTimeout(() => { if (b.isConnected) { b.classList.remove('emin'); b.textContent = eski; } }, 4000); return; }
+    b.disabled = true; b.textContent = 'Kaydediliyor…'; is();
+  });
+  q('[data-paylas]') && (q('[data-paylas]').onclick = async () => {
+    const t = metin();
+    if (navigator.share) { try { await navigator.share({text: t}); } catch (e) { if (e.name !== 'AbortError') kopyala(t); } }
+    else kopyala(t);
+  });
+  q('[data-kopya]') && (q('[data-kopya]').onclick = () => kopyala(p.baglanti));
+  q('[data-ac]') && (q('[data-ac]').onclick = e => { e.target.disabled = true; e.target.textContent = 'Açılıyor…'; k._yukle('portalAktif', {aktif: true}); });
+  iki(q('[data-kapat]'), 'Emin misiniz? Mükellef giremeyecek', () => k._yukle('portalAktif', {aktif: false}));
+  iki(q('[data-sifre]'), p.gecici ? 'Emin misiniz? Eski geçici şifre geçmez' : 'Emin misiniz? Mükellefin şifresi silinir', () => {
+    const pin = q('[data-pin]').value.trim();
+    if (pin && !/^\d{6}$/.test(pin)) { bildir('Şifre 6 rakam olmalı'); return yonetCiz(k, ic, p); }
+    k._yukle('sifreSifirla', pin ? {pin} : {}).then(() => { if (ic.querySelector('.yonet-sifre b')) bildir('Yeni geçici şifre verildi'); });
+  });
 }
 
 /* ---------------- dosya görüntüleme ---------------- */
@@ -729,6 +810,7 @@ document.addEventListener('click', () => $('#menu').classList.add('gizli'));
 $('#cikisDugme').onclick = cikis;
 $('#sifreDugme').onclick = sifreDegistirAc;
 $('#portallarDugme').onclick = portallarAc;
+$('#bakisYonet').onclick = () => bakilan && yonetAc(bakilan);
 $('#bakisDon').onclick = () => { if (!$('#altSayfa').classList.contains('gizli')) history.back(); portalaBak(null); };
 $('#yenileDugme').onclick = async () => { $('#sonListe').innerHTML = '<div class="yukleniyor">Yenileniyor…</div>'; try { veri = await listeAl({yenile:true}); kutulariCiz(); sonlariCiz(); } catch (e) { bildir(e.message); } };
 
