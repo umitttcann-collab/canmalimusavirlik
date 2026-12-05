@@ -100,14 +100,20 @@ main{padding:18px 16px 0}
 .ay{margin-bottom:12px}
 .ay>button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;font-size:16px}
 .ay.acik>button{border-radius:14px 14px 0 0}
-.ay>button small{color:var(--soluk);font-size:13px;margin-left:8px}
+.ay>button small{color:var(--soluk);font-size:13px}
+.ay-ad{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;gap:2px}
+.ay-ad small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ay>button svg{transition:transform .2s;color:var(--soluk-2)}
 .ay.acik>button svg{transform:rotate(90deg)}
 .ay .icerik{display:none;border:1px solid var(--cizgi);border-top:0;border-radius:0 0 14px 14px;background:var(--kart);overflow:hidden}
 .ay.acik .icerik{display:block}
-.grup-ad{padding:10px 14px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--altin-koyu);background:#FBF8F1;border-top:1px solid var(--cizgi)}
+.grup-ad{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--altin-koyu);background:#FBF8F1;border-top:1px solid var(--cizgi);text-align:left}
 .grup-ad:first-child{border-top:0}
-.ay .icerik .dosya:first-of-type{border-top:1px solid var(--cizgi)}
+.grup-ad small{display:flex;align-items:center;gap:2px;color:var(--soluk);font-size:12px;letter-spacing:0}
+.grup-ad small svg.i{width:16px;height:16px;transform:rotate(90deg);transition:transform .2s}
+.grup-ad.kapali small svg.i{transform:none}
+.grup-ad.kapali+.grup-icerik{display:none}
+.grup-icerik .dosya:first-child{border-top:1px solid var(--cizgi)}
 
 /* alt çubuk */
 .alt-cubuk{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--alt) + 12px);background:linear-gradient(to top,var(--zemin) 70%,rgba(245,246,248,0));z-index:4}
@@ -482,14 +488,22 @@ function bolumCiz(b) {
   const ic = $('#altIcerik'); ic.innerHTML = '';
   if (b.tur === 'donem') {
     b.donemler.forEach((d, i) => {
-      const say = d.gruplar.reduce((x,g)=>x+g.dosyalar.length,0);
+      // Başlıkta ayın içindekiler: "3 satış · 10 alış · 64 fiş"
+      const ozet = [...d.gruplar].sort((x, y) => grupSira(x) - grupSira(y))
+        .map(g => g.dosyalar.length + ' ' + grupKisa(g.ad)).join(' · ');
       const ay = document.createElement('div'); ay.className = 'ay' + (i === 0 ? ' acik' : '');
-      ay.innerHTML = `<button><span>${ayAdi(d.ay)}<small>${say} belge</small></span>${svg('ileri')}</button><div class="icerik"></div>`;
+      ay.innerHTML = `<button><span class="ay-ad">${ayAdi(d.ay)}<small>${kac(ozet)}</small></span>${svg('ileri')}</button><div class="icerik"></div>`;
       ay.firstChild.onclick = () => ay.classList.toggle('acik');
       const icerik = ay.querySelector('.icerik');
-      for (const g of d.gruplar) {
-        const ga = document.createElement('div'); ga.className = 'grup-ad'; ga.textContent = g.ad; icerik.appendChild(ga);
-        g.dosyalar.forEach(f => icerik.appendChild(dosyaSatir(f)));
+      // Sıra: Satış → Alış → diğerleri → Fiş Fotoğrafları (çok sayıda olur, kapalı gelir)
+      for (const g of [...d.gruplar].sort((x, y) => grupSira(x) - grupSira(y) || x.ad.localeCompare(y.ad, 'tr'))) {
+        const kapali = grupSira(g) === 9 && g.dosyalar.length > 6;
+        const ga = document.createElement('button'); ga.className = 'grup-ad' + (kapali ? ' kapali' : '');
+        ga.innerHTML = `<span>${kac(g.ad)}</span><small>${g.dosyalar.length}${svg('ileri')}</small>`;
+        const gi = document.createElement('div'); gi.className = 'grup-icerik';
+        g.dosyalar.forEach(f => gi.appendChild(dosyaSatir(f)));
+        ga.onclick = () => ga.classList.toggle('kapali');
+        icerik.append(ga, gi);
       }
       ic.appendChild(ay);
     });
@@ -501,6 +515,14 @@ function bolumCiz(b) {
     ic.appendChild(l);
   }
   scrollTo(0,0);
+}
+function grupSira(g) {
+  const a = g.ad.toLocaleLowerCase('tr');
+  return a.startsWith('satış') ? 1 : a.startsWith('alış') ? 2 : a === 'belgeler' ? 3 : a.includes('fiş') ? 9 : 5;
+}
+function grupKisa(ad) {
+  const a = ad.toLocaleLowerCase('tr');
+  return a.startsWith('satış') ? 'satış' : a.startsWith('alış') ? 'alış' : a.includes('fiş') ? 'fiş' : a === 'belgeler' ? 'belge' : a;
 }
 function anaSayfaya() {
   $('#altSayfa').classList.add('gizli'); $('#anaSayfa').classList.remove('gizli');
