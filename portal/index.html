@@ -470,7 +470,8 @@ async function baslat() {
   $('#portallarDugme').classList.toggle('gizli', !veri.yonetici);
   bakisCiz();
   $('#mukAd').textContent = veri.ad; $('#mukVkn').textContent = (veri.vkn.length === 11 ? 'TCKN ' : 'VKN ') + veri.vkn;
-  kutulariCiz(); sonlariCiz();
+  // Çizimde hata olursa ekran sonsuza dek "Yükleniyor"da kalmasın, hata görünsün
+  try { kutulariCiz(); sonlariCiz(); } catch (e) { $('#sonListe').innerHTML = `<div class="bos-liste">Ekran çizilemedi: ${kac(e.message)}</div>`; return; }
   if (bakilan) { $('#kurulum').innerHTML = ''; return; }
   kurulumIpucu(); kurulumEkrani();
   // bir sonraki açılışta "YENİ" etiketi bugünden sonrakilere çıksın
@@ -489,7 +490,7 @@ function kutulariCiz() {
     const yeni = bolumDosyalari(b).filter(d => sonGiris && d.tarih > sonGiris).length;
     let alt = say + ' belge';
     if (b.tur === 'donem' && b.donemler[0]) alt = 'Son: ' + ayAdi(b.donemler[0].ay);
-    else if (b.dosyalar[0]) alt = tarihYaz(b.dosyalar[0].tarih);
+    else if (b.tur !== 'donem' && b.dosyalar[0]) alt = tarihYaz(b.dosyalar[0].tarih); // aylık belgesi hiç olmayan mükellefte (dosyalar yok) çöküyordu, ekran Yükleniyor'da kalıyordu
     const el = document.createElement('button');
     el.className = 'kutu' + (b.ikon === 'zarf' && yeni ? ' uyari' : '');
     el.innerHTML = `<span class="ikon">${svg(b.ikon)}</span><span><b>${kac(b.baslik)}${yeni?` <span class="yeni" style="margin-left:4px">${yeni} YENİ</span>`:''}</b><small>${kac(alt)}</small></span>`;
