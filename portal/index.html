@@ -31,27 +31,27 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* ---------- Giriş ---------- */
-#giris{min-height:100%;background:var(--lacivert);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(var(--ust) + 72px) 28px calc(var(--alt) + 28px)}
+#giris{min-height:100%;background:#fff;color:var(--yazi);display:flex;flex-direction:column;align-items:center;padding:calc(var(--ust) + 72px) 28px calc(var(--alt) + 28px)}
 #giris .logo{width:210px;max-width:70%;margin-bottom:10px}
-#giris .alt-baslik{color:var(--altin-acik);letter-spacing:.14em;font-size:12px;text-transform:uppercase;margin-bottom:56px}
-#giris h1{font-family:Georgia,serif;font-weight:normal;font-size:24px;margin:0 0 6px}
+#giris .alt-baslik{color:var(--altin-koyu);letter-spacing:.14em;font-size:12px;text-transform:uppercase;margin-bottom:56px}
+#giris h1{font-family:Georgia,serif;font-weight:normal;font-size:24px;margin:0 0 6px;color:var(--lacivert)}
 #girisPin{display:flex;flex-direction:column;align-items:center}
-#giris p{color:#C7CCD3;margin:0 0 26px;text-align:center;font-size:15px}
+#giris p{color:var(--soluk);margin:0 0 26px;text-align:center;font-size:15px}
 .pin{display:flex;gap:10px;margin-bottom:18px}
-.pin span{width:44px;height:54px;border-radius:10px;border:1.5px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:26px;transition:border-color .15s}
+.pin span{width:44px;height:54px;border-radius:10px;border:1.5px solid #D5DAE1;background:#FAFBFC;display:flex;align-items:center;justify-content:center;font-size:26px;transition:border-color .15s}
 .pin span.dolu{border-color:var(--altin)}
-.pin span.dolu::after{content:'';width:12px;height:12px;border-radius:50%;background:#fff}
+.pin span.dolu::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--lacivert)}
 #pinGir{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .tus-takimi{display:grid;grid-template-columns:repeat(3,76px);gap:12px;margin-top:6px}
-.tus-takimi button{height:60px;border-radius:30px;background:rgba(255,255,255,.07);font-size:24px;color:#fff}
-.tus-takimi button:active{background:rgba(255,255,255,.18)}
+.tus-takimi button{height:60px;border-radius:30px;background:#F1F3F6;font-size:24px;color:var(--lacivert)}
+.tus-takimi button:active{background:#E1E5EB}
 .tus-takimi button.bos{visibility:hidden}
-#girisHata{color:#F2B8B5;min-height:22px;font-size:14px;margin-bottom:8px;text-align:center;max-width:300px}
-#girisHata.bilgi{color:#C7CCD3}
+#girisHata{color:var(--kirmizi);min-height:22px;font-size:14px;margin-bottom:8px;text-align:center;max-width:300px}
+#girisHata.bilgi{color:var(--soluk)}
 #girisAciklama{max-width:300px}
-.giris-alt{margin-top:22px;color:var(--altin-acik);font-size:15px;padding:10px 16px}
-.anahtar-yok{max-width:320px;text-align:center;color:#C7CCD3}
-.anahtar-yok b{color:#fff}
+.giris-alt{margin-top:22px;color:var(--altin-koyu);font-size:15px;padding:10px 16px}
+.anahtar-yok{max-width:320px;text-align:center;color:var(--soluk)}
+.anahtar-yok b{color:var(--lacivert)}
 
 /* ---------- Ana uygulama ---------- */
 #uyg{min-height:100%;padding-bottom:calc(var(--alt) + 96px)}
@@ -201,13 +201,38 @@ textarea:focus{outline:2px solid var(--altin-acik);border-color:transparent}
 .iletisim{margin:26px 4px 0;color:var(--soluk);font-size:13px;text-align:center}
 .iletisim a{color:var(--lacivert);text-decoration:none;font-weight:600}
 .yukleniyor{padding:60px 0;text-align:center;color:var(--soluk)}
+/* ---- açılış ekranı: beyaz zemin, logo parça parça gelir, veri gelene kadar çizgide ışıltı ---- */
+#acilis{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--ust) 0 var(--alt);transition:opacity .38s ease,transform .38s ease}
+#acilis.bitti{opacity:0;transform:scale(1.03);pointer-events:none}
+#acilis .marka{width:min(62vw,250px);margin-top:-6vh}
+#acilis .marka img{display:block;width:100%;height:auto}
+#acilis .can{opacity:0;transform:translateY(14px);animation:acGel .6s cubic-bezier(.2,.7,.2,1) .05s forwards}
+#acilis .cizgi{position:relative;overflow:hidden;margin-top:2.19%;aspect-ratio:640/11;background:var(--altin);transform:scaleX(0);animation:acCiz .7s cubic-bezier(.65,0,.35,1) .35s forwards}
+#acilis .cizgi::after{content:"";position:absolute;inset:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);animation:acIsil 1.5s ease-in-out 1.25s infinite}
+#acilis .yazi{margin-top:2.03%;opacity:0;transform:translateY(-6px);animation:acGel .55s ease-out .75s forwards}
+#acilis .durum{margin-top:30px;height:18px;text-align:center;color:var(--soluk-2);font-size:13px;letter-spacing:.04em;opacity:0;transition:opacity .4s}
+#acilis .durum.gor{opacity:1}
+@keyframes acGel{to{opacity:1;transform:none}}
+@keyframes acCiz{to{transform:scaleX(1)}}
+@keyframes acIsil{to{left:100%}}
+@media (prefers-reduced-motion:reduce){#acilis .can,#acilis .yazi,#acilis .cizgi{animation:none;opacity:1;transform:none}#acilis .cizgi::after{display:none}}
 </style>
 </head>
 <body>
 
+<!-- ============ AÇILIŞ ============ -->
+<div id="acilis" aria-label="Yükleniyor">
+  <div class="marka">
+    <img class="can" src="acilis-can.png" alt="CAN">
+    <div class="cizgi"></div>
+    <img class="yazi" src="acilis-yazi.png" alt="Mali Müşavirlik">
+  </div>
+  <div class="durum" id="acilisDurum">Belgeleriniz hazırlanıyor</div>
+</div>
+
 <!-- ============ GİRİŞ ============ -->
 <section id="giris" class="gizli">
-  <img class="logo" src="logo-koyu.png" alt="CAN Mali Müşavirlik">
+  <img class="logo" src="logo.png" alt="CAN Mali Müşavirlik">
   <div class="alt-baslik">Mükellef Portalı</div>
   <div id="girisPin">
     <h1 id="girisBaslik" style="text-align:center">Hoş geldiniz</h1>
@@ -378,6 +403,7 @@ const kolaySifre = p => /^(\d)\1{5}$/.test(p) || /^(\d\d)\1\1$/.test(p) || /^(\d
   || '01234567890'.includes(p) || '09876543210'.includes(p);
 
 function girisGoster() {
+  acilisBitir();
   $('#uyg').classList.add('gizli'); $('#giris').classList.remove('gizli');
   if (!anahtar) { $('#girisPin').classList.add('gizli'); $('#anahtarYok').classList.remove('gizli'); return; }
   const t = $('#tuslar');
@@ -461,17 +487,30 @@ function cikis() {
 }
 
 /* ---------------- ana ekran ---------------- */
+// Açılış ekranı: logo animasyonu bitmeden (≈1,3 sn) kapanmaz; veri gelince ya da giriş ekranı gerekince solar
+const ACILIS_T0 = Date.now();
+const acilisYazi = [setTimeout(() => $('#acilisDurum')?.classList.add('gor'), 2200),
+  setTimeout(() => { const d = $('#acilisDurum'); if (d) d.textContent = 'Biraz sürebilir, bekleniyor…'; }, 9000)];
+let acilisKapandi = false;
+function acilisBitir() {
+  if (acilisKapandi) return; acilisKapandi = true;
+  acilisYazi.forEach(clearTimeout);
+  const a = $('#acilis'); if (!a) return;
+  setTimeout(() => { a.classList.add('bitti'); setTimeout(() => a.remove(), 420); }, Math.max(0, 1300 - (Date.now() - ACILIS_T0)));
+}
+
 async function baslat() {
   if (!oturum) return girisGoster();
   $('#giris').classList.add('gizli'); $('#uyg').classList.remove('gizli');
-  try { veri = await listeAl(); } catch (e) { if (e.message !== 'oturum') $('#sonListe').innerHTML = `<div class="bos-liste">${kac(e.message)}</div>`; return; }
+  try { veri = await listeAl(); } catch (e) { acilisBitir(); if (e.message !== 'oturum') $('#sonListe').innerHTML = `<div class="bos-liste">${kac(e.message)}</div>`; return; }
   const s = new Date().getHours();
   $('#selam').textContent = bakilan ? 'Yönetici görünümü' : s < 6 ? 'İyi geceler' : s < 12 ? 'Günaydın' : s < 18 ? 'İyi günler' : 'İyi akşamlar';
   $('#portallarDugme').classList.toggle('gizli', !veri.yonetici);
   bakisCiz();
   $('#mukAd').textContent = veri.ad; $('#mukVkn').textContent = (veri.vkn.length === 11 ? 'TCKN ' : 'VKN ') + veri.vkn;
   // Çizimde hata olursa ekran sonsuza dek "Yükleniyor"da kalmasın, hata görünsün
-  try { kutulariCiz(); sonlariCiz(); } catch (e) { $('#sonListe').innerHTML = `<div class="bos-liste">Ekran çizilemedi: ${kac(e.message)}</div>`; return; }
+  try { kutulariCiz(); sonlariCiz(); } catch (e) { acilisBitir(); $('#sonListe').innerHTML = `<div class="bos-liste">Ekran çizilemedi: ${kac(e.message)}</div>`; return; }
+  acilisBitir();
   if (bakilan) { $('#kurulum').innerHTML = ''; return; }
   kurulumIpucu(); kurulumEkrani();
   // bir sonraki açılışta "YENİ" etiketi bugünden sonrakilere çıksın

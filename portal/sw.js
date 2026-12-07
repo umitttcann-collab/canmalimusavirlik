@@ -1,6 +1,6 @@
 // Yalnız uygulama kabuğu önbelleğe alınır; mükellef belgeleri (api/) asla saklanmaz.
-const SURUM = 'cm-portal-v6';
-const KABUK = ['./', 'index.html', 'logo-koyu.png', 'favicon.png', 'apple-touch-icon.png', 'ikon-192.png', 'ayar.js', 'manifest.webmanifest'];
+const SURUM = 'cm-portal-v8';
+const KABUK = ['./', 'index.html', 'logo-koyu.png', 'logo.png', 'favicon.png', 'apple-touch-icon.png', 'ikon-192.png', 'ayar.js', 'manifest.webmanifest', 'acilis-can.png', 'acilis-yazi.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SURUM).then(c => c.addAll(KABUK)).then(() => self.skipWaiting()));
