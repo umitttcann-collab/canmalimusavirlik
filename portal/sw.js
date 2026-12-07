@@ -1,5 +1,5 @@
 // Yalnız uygulama kabuğu önbelleğe alınır; mükellef belgeleri (api/) asla saklanmaz.
-const SURUM = 'cm-portal-v8';
+const SURUM = 'cm-portal-v9';
 const KABUK = ['./', 'index.html', 'logo-koyu.png', 'logo.png', 'favicon.png', 'apple-touch-icon.png', 'ikon-192.png', 'ayar.js', 'manifest.webmanifest', 'acilis-can.png', 'acilis-yazi.png'];
 
 self.addEventListener('install', e => {

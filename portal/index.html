@@ -216,6 +216,20 @@ textarea:focus{outline:2px solid var(--altin-acik);border-color:transparent}
 @keyframes acCiz{to{transform:scaleX(1)}}
 @keyframes acIsil{to{left:100%}}
 @media (prefers-reduced-motion:reduce){#acilis .can,#acilis .yazi,#acilis .cizgi{animation:none;opacity:1;transform:none}#acilis .cizgi::after{display:none}}
+/* ---- tahakkuk tutarı ve son ödeme günü ---- */
+.kutu.odeme small{color:var(--altin-koyu);font-weight:600}
+.odeme-ozet{background:#fff;border-radius:16px;margin:14px 14px 4px;padding:18px 18px 14px;box-shadow:0 1px 2px rgba(16,24,32,.06);border-top:3px solid var(--altin)}
+.odeme-ozet .etiket{color:var(--altin-koyu);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.odeme-ozet .toplam{font-family:Georgia,'Noto Serif',serif;color:var(--lacivert);font-size:32px;margin:4px 0 2px;letter-spacing:-.01em}
+.odeme-ozet .ozet-alt{color:var(--soluk);font-size:14px}
+.odeme-ozet .kalem{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--cizgi);font-size:15px}
+.odeme-ozet .kalemler{margin-top:12px}
+.odeme-ozet .kalem .ad{flex:1;color:var(--yazi)}
+.odeme-ozet .kalem .tutar{font-variant-numeric:tabular-nums;font-weight:600;color:var(--lacivert)}
+.odeme-ozet .kalem .gun{min-width:64px;text-align:right;color:var(--soluk);font-size:13px}
+.odeme-ozet .kalem .gun.yakin{color:var(--altin-koyu);font-weight:600}
+.odeme-ozet .not{margin-top:8px;color:var(--soluk-2);font-size:12px;line-height:1.45}
+.dosya .alt .yakin{color:var(--altin-koyu);font-weight:600}
 </style>
 </head>
 <body>
@@ -517,6 +531,35 @@ async function baslat() {
   setTimeout(() => localStorage.setItem(GORULEN, Date.now()), 4000);
 }
 
+/* --- tahakkuk tutarı / son gün (dosyada tutar + vade "GG/AA/YYYY" varsa) --- */
+const vadeTarih = v => { const [g, a, y] = String(v).split('/').map(Number); return new Date(y, a - 1, g); };
+const bugunGece = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const tutarSayi = s => +String(s).replace(/\./g, '').replace(',', '.') || 0;
+const paraYaz = n => '₺' + n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const gunAyYaz = d => d.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'});
+const kalanGun = v => Math.round((vadeTarih(v) - bugunGece()) / 864e5);
+const kalanYaz = k => k === 0 ? 'bugün' : k === 1 ? 'yarın' : k + ' gün';
+function yaklasanOdemeler(b) {
+  return bolumDosyalari(b).filter(d => d.vade && d.tutar && kalanGun(d.vade) >= 0)
+    .sort((x, y) => vadeTarih(x.vade) - vadeTarih(y.vade));
+}
+function tahakkukAlt(d) {
+  const k = kalanGun(d.vade);
+  const gun = k >= 0 && k <= 7 ? `<span class="yakin">son gün ${gunAyYaz(vadeTarih(d.vade))} · ${kalanYaz(k)}</span>` : 'son gün ' + gunAyYaz(vadeTarih(d.vade));
+  return paraYaz(tutarSayi(d.tutar)) + ' · ' + gun;
+}
+function odemeOzeti(b) {
+  const y = yaklasanOdemeler(b); if (!y.length) return null;
+  const el = document.createElement('div'); el.className = 'odeme-ozet';
+  const ilk = y[0], k = kalanGun(ilk.vade);
+  el.innerHTML = `<div class="etiket">Ödenecek</div>
+    <div class="toplam">${paraYaz(y.reduce((t, d) => t + tutarSayi(d.tutar), 0))}</div>
+    <div class="ozet-alt">${y.length} ödeme · ilk son gün ${gunAyYaz(vadeTarih(ilk.vade))} (${kalanYaz(k)})</div>
+    <div class="kalemler">${y.map(d => { const kk = kalanGun(d.vade); return `<div class="kalem"><span class="ad">${kac(d.ad.replace(/ Tahakkuku$/, ''))}</span><span class="tutar">${paraYaz(tutarSayi(d.tutar))}</span><span class="gun${kk <= 7 ? ' yakin' : ''}">${vadeTarih(d.vade).toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'})}</span></div>`; }).join('')}</div>
+    <div class="not">Tutar ve son günler GİB tahakkuklarından alınır. Ödemesini yaptıklarınız da listede görünür.</div>`;
+  return el;
+}
+
 function kutulariCiz() {
   const k = $('#kutular'); k.innerHTML = '';
   if (veri.yonetici && !bakilan) {
@@ -530,8 +573,10 @@ function kutulariCiz() {
     let alt = say + ' belge';
     if (b.tur === 'donem' && b.donemler[0]) alt = 'Son: ' + ayAdi(b.donemler[0].ay);
     else if (b.tur !== 'donem' && b.dosyalar[0]) alt = tarihYaz(b.dosyalar[0].tarih); // aylık belgesi hiç olmayan mükellefte (dosyalar yok) çöküyordu, ekran Yükleniyor'da kalıyordu
+    const odenecek = b.anahtar === '_tahakkuk' ? yaklasanOdemeler(b) : [];
+    if (odenecek.length) alt = paraYaz(odenecek.reduce((t, d) => t + tutarSayi(d.tutar), 0)) + ' · ' + gunAyYaz(vadeTarih(odenecek[0].vade));
     const el = document.createElement('button');
-    el.className = 'kutu' + (b.ikon === 'zarf' && yeni ? ' uyari' : '');
+    el.className = 'kutu' + (b.ikon === 'zarf' && yeni ? ' uyari' : '') + (odenecek.length ? ' odeme' : '');
     el.innerHTML = `<span class="ikon">${svg(b.ikon)}</span><span><b>${kac(b.baslik)}${yeni?` <span class="yeni" style="margin-left:4px">${yeni} YENİ</span>`:''}</b><small>${kac(alt)}</small></span>`;
     el.onclick = () => bolumAc(b);
     k.appendChild(el);
@@ -547,7 +592,7 @@ function dosyaSatir(d, altYazi) {
   const b = document.createElement('button'); b.className = 'dosya';
   b.innerHTML = `<span class="tip ${tip}">${etiket}</span>
     <span class="bilgi"><div class="ad">${kac(d.ad)}${yeni?'<span class="yeni">YENİ</span>':''}</div>
-    <div class="alt">${kac(altYazi ?? [d.alt, tarihYaz(d.tarih)].filter(Boolean).join(' · '))}</div></span>${svg('ileri')}`;
+    <div class="alt">${d.tutar && d.vade && altYazi == null ? tahakkukAlt(d) : kac(altYazi ?? [d.alt, tarihYaz(d.tarih)].filter(Boolean).join(' · '))}</div></span>${svg('ileri')}`;
   b.onclick = () => dosyaAc(d);
   return b;
 }
@@ -566,6 +611,7 @@ function bolumCiz(b) {
   $('#anaSayfa').classList.add('gizli'); $('#altSayfa').classList.remove('gizli');
   $('#altBaslik').textContent = b.baslik;
   const ic = $('#altIcerik'); ic.innerHTML = '';
+  if (b.anahtar === '_tahakkuk') { const oz = odemeOzeti(b); if (oz) ic.appendChild(oz); }
   if (b.tur === 'donem') {
     b.donemler.forEach((d, i) => {
       // Başlıkta ayın içindekiler: "3 satış · 10 alış · 64 fiş"
