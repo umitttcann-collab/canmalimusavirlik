@@ -680,8 +680,14 @@ async function portallarCiz() {
   ic.innerHTML = '<input class="arama" type="search" placeholder="Ad ya da VKN ile ara" autocomplete="off"><div class="liste"><div class="yukleniyor">Yükleniyor…</div></div>';
   const ara = ic.querySelector('.arama'), l = ic.querySelector('.liste');
   scrollTo(0, 0);
-  try { if (!mukListe) mukListe = (await cagir('mukellefListesi')).liste; }
-  catch (e) { if (e.message !== 'oturum') l.innerHTML = `<div class="bos-liste">${kac(e.message)}</div>`; return; }
+  // Liste her açılışta yenilenir (sunucu Mükellef Dosyaları'nda yeni açılan klasörleri o an ekler);
+  // elde eski liste varsa önce o çizilir, yenisi gelince yeniden çizilir.
+  const eldeVardi = !!mukListe;
+  const getir = cagir('mukellefListesi').then(r => { mukListe = r.liste; });
+  if (!eldeVardi) {
+    try { await getir; }
+    catch (e) { if (e.message !== 'oturum') l.innerHTML = `<div class="bos-liste">${kac(e.message)}</div>`; return; }
+  }
   const ciz = () => {
     const q = ara.value.trim().toLocaleLowerCase('tr');
     const s = mukListe.filter(m => !q || m.ad.toLocaleLowerCase('tr').includes(q) || m.vkn.includes(q));
@@ -699,6 +705,7 @@ async function portallarCiz() {
     }
   };
   ara.oninput = ciz; ciz();
+  if (eldeVardi) getir.then(() => { if (l.isConnected) ciz(); }).catch(() => {});
 }
 async function portalaBak(m) {
   bakilan = m && m.klasor ? {klasor: m.klasor, ad: m.ad, vkn: m.vkn} : null;
