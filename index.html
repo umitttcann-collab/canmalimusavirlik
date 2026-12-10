@@ -788,13 +788,13 @@ document.querySelectorAll('.nav-links a').forEach(a=>{a.addEventListener('click'
 })();
 </script>
 <script>
-/* FİYATLAR — aylık, KDV hariç, en düşük (başlangıç) ücret, TL */
+/* FİYATLAR — aylık, KDV hariç, en düşük (başlangıç) ücret, TL. fiyat:null → kartta rakam yerine "Bilgi alın" */
 var FIYATLAR = [
-  {ad:'Şahıs İşletmesi', alt:'İşletme defteri', fiyat:2500, maddeler:[
+  {ad:'Şahıs İşletmesi', alt:'İşletme defteri', fiyat:null, maddeler:[
     'İşletme defteri kayıtları','KDV ve muhtasar beyannameleri','Geçici vergi ve yıllık gelir vergisi beyannamesi','e-Fatura / e-Arşiv takibi','Bordro ve SGK bildirgeleri']},
   {ad:'Şahıs İşletmesi', alt:'Bilanço esası', fiyat:5500, maddeler:[
     'Bilanço esasına göre defter ve e-Defter','KDV, muhtasar ve damga vergisi beyannameleri','Geçici vergi ve yıllık gelir vergisi beyannamesi','Yıl sonu bilanço ve gelir tablosu','Bordro ve SGK bildirgeleri']},
-  {ad:'Serbest Meslek', alt:'Doktor, avukat, mühendis…', fiyat:3000, maddeler:[
+  {ad:'Serbest Meslek', alt:'Doktor, avukat, mühendis…', fiyat:null, maddeler:[
     'Serbest meslek kazanç defteri','e-SMM takibi','KDV ve muhtasar beyannameleri','Geçici vergi ve yıllık gelir vergisi beyannamesi','Bordro ve SGK bildirgeleri']},
   {ad:'Limited Şirket', alt:'Bilanço esası, e-Defter', fiyat:8000, maddeler:[
     'Yasal defterler ve e-Defter','KDV, muhtasar ve damga vergisi beyannameleri','Geçici vergi ve kurumlar vergisi beyannamesi','Yıl sonu bilanço ve gelir tablosu','Bordro ve SGK bildirgeleri']},
@@ -812,8 +812,9 @@ var FIYATLAR = [
     var mesaj='Merhaba, '+t.ad+' ('+t.alt+') için mali müşavirlik hizmeti hakkında bilgi almak istiyorum.';
     kart.innerHTML='<div class="fiyat-kart">'+
       '<div class="fiyat-sol"><h3>'+kacis(t.ad)+'</h3><div class="fiyat-alt">'+kacis(t.alt)+'</div>'+
-        '<div class="fiyat-tutar"><b>'+para(t.fiyat)+'</b><span>’den başlayan</span></div>'+
-        '<div class="fiyat-birim">aylık, KDV hariç</div>'+
+        (t.fiyat
+          ? '<div class="fiyat-tutar"><b>'+para(t.fiyat)+'</b><span>’den başlayan</span></div><div class="fiyat-birim">aylık, KDV hariç</div>'
+          : '<div class="fiyat-tutar"><b>Bilgi alın</b></div><div class="fiyat-birim">Ücret işletmenize göre belirlenir</div>')+
         '<a class="fiyat-btn" target="_blank" href="https://wa.me/905457381003?text='+encodeURIComponent(mesaj)+'"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> WhatsApp ile bilgi alın</a></div>'+
       '<div class="fiyat-sag"><h4>Hizmete dahil olanlar</h4><ul>'+t.maddeler.map(function(m){return '<li>'+kacis(m)+'</li>'}).join('')+'</ul></div>'+
     '</div>';
