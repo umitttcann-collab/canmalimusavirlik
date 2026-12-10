@@ -252,7 +252,7 @@ a.btn-white,a.btn-outline{border-radius:0!important}
    "name": "Aylık ücret neye göre belirlenir?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "İşletmenizin türüne (şahıs/şirket), belge sayısına ve çalışan sayısına göre belirlenir. Başlangıç ücretlerini Fiyatlar bölümünde görebilirsiniz."
+    "text": "İşletmenizin türüne (şahıs/şirket), belge sayısına ve çalışan sayısına göre belirlenir. Ücret için bize ulaşın, durumunuza göre bilgi verelim."
    }
   },
   {
@@ -300,8 +300,7 @@ footer .footer-col h4{color:#D9B867}
 .hero h1,.section-title h2,.neden-gorsel h3,.adimlar h3,#hakkimizda h3{font-family:Georgia,'Noto Serif','Times New Roman',serif;letter-spacing:-0.2px}
 .hero-badge{font-size:12px}
 .hero-card-ikon{color:#D9B867}.hero-card-ikon .ik{width:26px;height:26px}
-.btn-outline .ik,.nav-wa .ik,.fiyat-btn .ik{width:17px;height:17px;display:inline-block;vertical-align:-3px}
-.fiyat-btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-outline .ik,.nav-wa .ik{width:17px;height:17px;display:inline-block;vertical-align:-3px}
 .hizmet-ikon{color:#1B2B4B}.hizmet-ikon .ik{width:26px;height:26px}
 .hizmet-kart details{margin-top:16px;border-top:1px solid #E1E4E8;padding-top:12px}
 .hizmet-kart summary{cursor:pointer;font-size:13px;font-weight:700;color:#9A7A2E;list-style:none;display:flex;justify-content:space-between}
@@ -358,7 +357,6 @@ footer .footer-col h4{color:#D9B867}
   </div>
   <div class="nav-links" id="navLinks">
     <a href="#hizmetler">Hizmetler</a>
-    <a href="#fiyatlar">Fiyatlar</a>
     <a href="#surec">Nasıl Çalışırız</a>
     <a href="#hakkimizda">Hakkımızda</a>
     <a href="#sss">S.S.S</a>
@@ -378,7 +376,7 @@ footer .footer-col h4{color:#D9B867}
       <h1>Mali Müşavirlik<br><span>Hizmetleri</span></h1>
       <p>Sorunuza saatler içinde yanıt alın. Beyannameleriniz zamanında verilsin, aklınız işinizde kalsın. İster yeni şirket kurun, ister yıllardır işletme yönetin — süreçlerinizi biz takip edelim.</p>
       <div class="hero-btns">
-        <a href="#fiyatlar" class="btn-white">Fiyatları Görün</a>
+        <a href="#hizmetler" class="btn-white">Hizmetlerimiz</a>
         <a href="https://wa.me/905457381003?text=Merhaba%2C%20mali%20m%C3%BC%C5%9Favirlik%20hizmetleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." class="btn-outline" target="_blank"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> WhatsApp ile Ulaşın</a>
       </div>
     </div>
@@ -465,57 +463,7 @@ footer .footer-col h4{color:#D9B867}
   </div>
 </section>
 
-<!-- FİYATLAR: rakamlar sayfa sonundaki FIYATLAR listesinden gelir -->
-<section class="section" id="fiyatlar">
-  <div class="inner">
-    <div class="section-title">
-      <div class="badge">FİYATLAR</div>
-      <h2>Aylık Ücretler</h2>
-      <p>İşletme türünüzü seçin, aylık başlangıç ücretini görün.</p>
-    </div>
-    <div class="fiyat-sekmeler" id="fiyatSekmeler" role="tablist" aria-label="İşletme türü"></div>
-    <div id="fiyatKart" role="tabpanel" aria-live="polite"></div>
-    <p class="fiyat-not">Ücretler aylık olup KDV hariçtir. Ücret, işlem hacmi ve personel sayısına göre değişebilir. Noter, ticaret sicili ve oda harçları, e-imza ve mali mühür gibi üçüncü kişilere ödenen bedeller ücrete dahil değildir.</p>
-  </div>
-</section>
-
-<style>
-.fiyat-sekmeler{display:inline-flex;flex-wrap:wrap;border:1px solid #1B2B4B;margin-bottom:28px}
-.fiyat-sekme{background:#fff;color:#1B2B4B;border:none;padding:12px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1.3;text-align:left}
-.fiyat-sekme+.fiyat-sekme{border-left:1px solid #1B2B4B}
-.fiyat-sekme small{display:block;font-size:11px;font-weight:500;color:#8A93A0;margin-top:2px}
-.fiyat-sekme:hover{background:#F5EFE2}
-.fiyat-sekme[aria-selected="true"]{background:#1B2B4B;color:#fff}
-.fiyat-sekme[aria-selected="true"] small{color:#D9B867}
-.fiyat-sekme:focus-visible{outline:2px solid #BE963C;outline-offset:2px}
-@media(max-width:700px){
-  .fiyat-sekmeler{display:grid;grid-template-columns:1fr 1fr;width:100%}
-  .fiyat-sekme{padding:12px 14px}
-  .fiyat-sekme+.fiyat-sekme{border-left:none}
-  .fiyat-sekme:nth-child(even){border-left:1px solid #1B2B4B}
-  .fiyat-sekme:nth-child(n+3){border-top:1px solid #1B2B4B}
-  .fiyat-sekme:last-child:nth-child(odd){grid-column:1/-1}
-}
-.fiyat-kart{display:grid;grid-template-columns:1fr 1.3fr;border:1px solid #E1E4E8;border-top:3px solid #BE963C;background:#fff;box-shadow:0 6px 20px rgba(16,24,32,0.06)}
-@media(max-width:700px){.fiyat-kart{grid-template-columns:1fr}}
-.fiyat-sol{padding:36px;background:#1B2B4B;color:#fff;display:flex;flex-direction:column}
-.fiyat-sol h3{font-size:20px;font-weight:700}
-.fiyat-sol .fiyat-alt{font-size:13px;color:rgba(255,255,255,0.65);margin-top:4px}
-.fiyat-tutar{margin:28px 0 6px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
-.fiyat-tutar b{font-size:44px;font-weight:700;letter-spacing:-1px;color:#D9B867;font-variant-numeric:tabular-nums;line-height:1}
-.fiyat-tutar span{font-size:15px;color:rgba(255,255,255,0.85)}
-.fiyat-birim{font-size:13px;color:rgba(255,255,255,0.65);margin-bottom:28px}
-.fiyat-btn{margin-top:auto;display:block;text-align:center;background:#BE963C;color:#1B2B4B;padding:14px;font-size:14px;font-weight:700;transition:background 0.2s}
-.fiyat-btn:hover{background:#D9B867}
-.fiyat-sag{padding:36px}
-.fiyat-sag h4{font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#9A7A2E;margin-bottom:16px}
-.fiyat-sag ul{list-style:none;display:flex;flex-direction:column;gap:12px}
-.fiyat-sag li{font-size:14px;color:#101820;padding-left:24px;position:relative;line-height:1.5}
-.fiyat-sag li::before{content:'✓';position:absolute;left:0;color:#BE963C;font-weight:700}
-.fiyat-not{font-size:13px;color:#5A6270;margin-top:16px}
-</style>
-
-<section class="section gray" id="neden-biz">
+<section class="section" id="neden-biz">
   <div class="inner">
     <div class="neden-grid">
       <div class="neden-liste">
@@ -555,7 +503,7 @@ footer .footer-col h4{color:#D9B867}
   </div>
 </section>
 
-<section class="section" id="surec">
+<section class="section gray" id="surec">
   <div class="inner">
     <div class="section-title">
       <div class="badge">NASIL ÇALIŞIRIZ</div>
@@ -571,7 +519,7 @@ footer .footer-col h4{color:#D9B867}
   </div>
 </section>
 
-<section class="section gray" id="hakkimizda">
+<section class="section" id="hakkimizda">
   <div class="inner">
     <div class="section-title">
       <div class="badge">HAKKIMIZDA</div>
@@ -590,7 +538,7 @@ footer .footer-col h4{color:#D9B867}
 
 
 <!-- SSS -->
-<section class="section" id="sss">
+<section class="section gray" id="sss">
   <div class="inner">
     <div class="section-title">
       <div class="badge">SIKÇA SORULAN SORULAR</div>
@@ -617,7 +565,7 @@ footer .footer-col h4{color:#D9B867}
           <h3 style="font-size:15px;font-weight:600;color:#1B2B4B">Aylık ücret neye göre belirlenir?</h3>
           <span style="font-size:18px;color:#8A93A0;transition:transform 0.2s" class="sss-ok">▾</span>
         </div>
-        <div class="sss-cevap" style="display:none;font-size:14px;color:#5A6270;line-height:1.7;padding-top:10px">İşletmenizin türüne (şahıs/şirket), belge sayısına ve çalışan sayısına göre belirlenir. Başlangıç ücretlerini <a href="#fiyatlar" style="color:#1B2B4B;font-weight:600;text-decoration:underline" onclick="event.stopPropagation()">Fiyatlar</a> bölümünde görebilirsiniz.</div>
+        <div class="sss-cevap" style="display:none;font-size:14px;color:#5A6270;line-height:1.7;padding-top:10px">İşletmenizin türüne (şahıs/şirket), belge sayısına ve çalışan sayısına göre belirlenir. Ücret için bize ulaşın, durumunuza göre bilgi verelim.</div>
       </div>
       <div class="sss-item" onclick="sssToggle(this)">
         <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
@@ -642,7 +590,7 @@ footer .footer-col h4{color:#D9B867}
 .sss-item:hover{border-color:#C7CCD3}
 </style>
 
-<section class="section gray" id="iletisim">
+<section class="section" id="iletisim">
   <div class="inner">
     <div class="section-title">
       <div class="badge">İLETİŞİM</div>
@@ -722,7 +670,6 @@ footer .footer-col h4{color:#D9B867}
         <a href="#hizmetler">Şirket Kuruluşu</a>
         <a href="#hizmetler">SGK ve Bordro</a>
         <a href="#hizmetler">Mali Danışmanlık</a>
-        <a href="#fiyatlar">Fiyatlar</a>
       </div>
       <div class="footer-col">
         <h4>İletişim</h4>
@@ -785,46 +732,6 @@ document.querySelectorAll('.nav-links a').forEach(a=>{a.addEventListener('click'
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
-})();
-</script>
-<script>
-/* FİYATLAR — aylık, KDV hariç, en düşük (başlangıç) ücret, TL. fiyat:null → kartta rakam yerine "Bilgi alın" */
-var FIYATLAR = [
-  {ad:'Şahıs İşletmesi', alt:'İşletme defteri', fiyat:null, maddeler:[
-    'İşletme defteri kayıtları','KDV ve muhtasar beyannameleri','Geçici vergi ve yıllık gelir vergisi beyannamesi','e-Fatura / e-Arşiv takibi','Bordro ve SGK bildirgeleri']},
-  {ad:'Şahıs İşletmesi', alt:'Bilanço esası', fiyat:5500, maddeler:[
-    'Bilanço esasına göre defter ve e-Defter','KDV, muhtasar ve damga vergisi beyannameleri','Geçici vergi ve yıllık gelir vergisi beyannamesi','Yıl sonu bilanço ve gelir tablosu','Bordro ve SGK bildirgeleri']},
-  {ad:'Serbest Meslek', alt:'Doktor, avukat, mühendis…', fiyat:null, maddeler:[
-    'Serbest meslek kazanç defteri','e-SMM takibi','KDV ve muhtasar beyannameleri','Geçici vergi ve yıllık gelir vergisi beyannamesi','Bordro ve SGK bildirgeleri']},
-  {ad:'Limited Şirket', alt:'Bilanço esası, e-Defter', fiyat:8000, maddeler:[
-    'Yasal defterler ve e-Defter','KDV, muhtasar ve damga vergisi beyannameleri','Geçici vergi ve kurumlar vergisi beyannamesi','Yıl sonu bilanço ve gelir tablosu','Bordro ve SGK bildirgeleri']},
-  {ad:'Anonim Şirket', alt:'Bilanço esası, e-Defter', fiyat:10000, maddeler:[
-    'Yasal defterler ve e-Defter','KDV, muhtasar ve damga vergisi beyannameleri','Geçici vergi ve kurumlar vergisi beyannamesi','Yıl sonu bilanço ve gelir tablosu','Bordro ve SGK bildirgeleri']}
-];
-(function(){
-  var sekmeler=document.getElementById('fiyatSekmeler'), kart=document.getElementById('fiyatKart');
-  if(!sekmeler||!kart)return;
-  function para(n){return '₺'+n.toLocaleString('tr-TR')}
-  function kacis(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function goster(i){
-    var t=FIYATLAR[i];
-    [].forEach.call(sekmeler.children,function(b,j){b.setAttribute('aria-selected',j===i?'true':'false');b.tabIndex=j===i?0:-1});
-    var mesaj='Merhaba, '+t.ad+' ('+t.alt+') için mali müşavirlik hizmeti hakkında bilgi almak istiyorum.';
-    kart.innerHTML='<div class="fiyat-kart">'+
-      '<div class="fiyat-sol"><h3>'+kacis(t.ad)+'</h3><div class="fiyat-alt">'+kacis(t.alt)+'</div>'+
-        (t.fiyat
-          ? '<div class="fiyat-tutar"><b>'+para(t.fiyat)+'</b><span>’den başlayan</span></div><div class="fiyat-birim">aylık, KDV hariç</div>'
-          : '<div class="fiyat-tutar"><b>Bilgi alın</b></div><div class="fiyat-birim">Ücret işletmenize göre belirlenir</div>')+
-        '<a class="fiyat-btn" target="_blank" href="https://wa.me/905457381003?text='+encodeURIComponent(mesaj)+'"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> WhatsApp ile bilgi alın</a></div>'+
-      '<div class="fiyat-sag"><h4>Hizmete dahil olanlar</h4><ul>'+t.maddeler.map(function(m){return '<li>'+kacis(m)+'</li>'}).join('')+'</ul></div>'+
-    '</div>';
-  }
-  sekmeler.innerHTML=FIYATLAR.map(function(t){return '<button type="button" role="tab" class="fiyat-sekme">'+kacis(t.ad)+'<small>'+kacis(t.alt)+'</small></button>'}).join('');
-  [].forEach.call(sekmeler.children,function(b,i){
-    b.addEventListener('click',function(){goster(i)});
-    b.addEventListener('keydown',function(e){var n=FIYATLAR.length;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var k=(i+(e.key==='ArrowRight'?1:n-1))%n;goster(k);sekmeler.children[k].focus()}});
-  });
-  goster(0);
 })();
 </script>
 <div class="alt-cubuk">
